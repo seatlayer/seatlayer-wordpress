@@ -55,21 +55,6 @@ function ok( string $label, $actual, $expected ): void {
 	);
 }
 
-/* ---- sanitize_checkbox: an unchecked box arrives as null and must mean OFF ---- */
-ok( 'checkbox: checked  "1" -> on',        SeatLayer_Settings::sanitize_checkbox( '1' ), '1' );
-ok( 'checkbox: unchecked null -> off',     SeatLayer_Settings::sanitize_checkbox( null ), '' );
-ok( 'checkbox: absent ""   -> off',        SeatLayer_Settings::sanitize_checkbox( '' ), '' );
-ok( 'checkbox: junk "yes"  -> off',        SeatLayer_Settings::sanitize_checkbox( 'yes' ), '' );
-ok( 'checkbox: array       -> off',        SeatLayer_Settings::sanitize_checkbox( array( '1' ) ), '' );
-
-/* ---- hosted_checkout() reads it back ---- */
-$GLOBALS['opts']['seatlayer_hosted_checkout'] = '1';
-ok( 'hosted_checkout: "1" -> true',        SeatLayer_Settings::hosted_checkout(), true );
-$GLOBALS['opts']['seatlayer_hosted_checkout'] = '';
-ok( 'hosted_checkout: ""  -> false',       SeatLayer_Settings::hosted_checkout(), false );
-unset( $GLOBALS['opts']['seatlayer_hosted_checkout'] );
-ok( 'hosted_checkout: unset -> false (default OFF)', SeatLayer_Settings::hosted_checkout(), false );
-
 /* ---- site_origin(): must match the server's normalizeOrigin() shape ---- */
 $cases = array(
 	'https://example.com'            => 'https://example.com',

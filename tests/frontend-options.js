@@ -79,59 +79,47 @@ const BASE = {
 	event: 'summer-fest',
 	maxSelection: 4,
 	apiBase: 'https://api.seatlayer.io',
-	appBase: 'https://app.seatlayer.io',
 	i18n: {},
 };
 
-/* ---- hosted checkout ON: returnUrl is sent, verbatim ---- */
+/* ---- checkout is always on this page, and the return is this exact page ---- */
 {
-	const { options, href } = run( { ...BASE, hostedCheckout: true } );
-	ok( 'hosted ON: checkout option is "hosted"', options.checkout, 'hosted' );
-	ok( 'hosted ON: returnUrl === window.location.href', options.returnUrl, href );
-	ok(
-		'hosted ON: query string survives verbatim',
-		options.returnUrl.includes( '?utm_source=news' ),
-		true
-	);
-	ok(
-		'hosted ON: path survives (not just the origin)',
-		options.returnUrl.includes( '/tickets/' ),
-		true
-	);
+	const { options, href } = run( { ...BASE } );
+	ok( 'checkout option is "hosted"', options.checkout, 'hosted' );
+	ok( 'returnUrl === window.location.href', options.returnUrl, href );
+	ok( 'returnUrl: query string survives verbatim', options.returnUrl.includes( '?utm_source=news' ), true );
+	ok( 'returnUrl: path survives (not just the origin)', options.returnUrl.includes( '/tickets/' ), true );
 }
 
-/* ---- handoff (default): NO returnUrl, and no checkout option ---- */
+/* ---- markup cached from an older plugin version cannot turn it off ---- */
 {
-	const { options } = run( { ...BASE, hostedCheckout: false } );
-	ok( 'handoff: no checkout option', options.checkout, undefined );
-	ok( 'handoff: NO returnUrl sent', options.returnUrl, undefined );
-}
-{
-	// The field absent entirely — markup rendered by an older plugin version.
-	const cfg = { ...BASE };
-	const { options } = run( cfg );
-	ok( 'hostedCheckout absent: no checkout option', options.checkout, undefined );
-	ok( 'hostedCheckout absent: NO returnUrl sent', options.returnUrl, undefined );
+	const { options, href } = run( {
+		...BASE,
+		hostedCheckout: false,
+		appBase: 'https://app.seatlayer.io',
+	} );
+	ok( 'old config hostedCheckout:false: still "hosted"', options.checkout, 'hosted' );
+	ok( 'old config hostedCheckout:false: returnUrl still sent', options.returnUrl, href );
 }
 
-/* ---- the handoff redirect stays wired in BOTH modes (it is the fallback) ---- */
+/* ---- no host handlers: the widget's own card covers an event that cannot take payment ---- */
 {
-	const on = run( { ...BASE, hostedCheckout: true } ).options;
-	const off = run( { ...BASE, hostedCheckout: false } ).options;
-	ok( 'hosted ON: onCheckout fallback still present', typeof on.onCheckout, 'function' );
-	ok( 'handoff: onCheckout present', typeof off.onCheckout, 'function' );
-	ok(
-		'hosted ON: onCheckoutUnavailable present',
-		typeof on.onCheckoutUnavailable,
-		'function'
-	);
+	const { options } = run( { ...BASE } );
+	ok( 'no onCheckout handler', options.onCheckout, undefined );
+	ok( 'no onCheckoutUnavailable handler', options.onCheckoutUnavailable, undefined );
+}
+
+/* ---- no hold id in any address: the plugin builds no checkout URL at all ---- */
+{
+	const source = fs.readFileSync( SRC, 'utf8' );
+	ok( 'frontend.js has no "?hold=" URL', /[?&]hold=/.test( source ), false );
+	ok( 'frontend.js never navigates', /location\.(assign|replace)\s*\(|location\.href\s*=[^=]/.test( source ), false );
 }
 
 /* ---- passthrough options still land ---- */
 {
 	const { options } = run( {
 		...BASE,
-		hostedCheckout: true,
 		locale: 'de',
 		currency: 'EUR',
 	} );
@@ -143,7 +131,7 @@ const BASE = {
 
 /* ---- no SDK on the page: error shown, and nothing constructed ---- */
 {
-	const { options, node } = run( { ...BASE, hostedCheckout: true }, { withSdk: false } );
+	const { options, node } = run( { ...BASE }, { withSdk: false } );
 	ok( 'SDK missing: no picker constructed', options, null );
 	ok( 'SDK missing: one error box appended', node.children.length, 1 );
 	ok( 'SDK missing: container NOT marked mounted', node.dataset.seatlayerMounted, undefined );
