@@ -231,7 +231,7 @@ requires a SeatLayer account. These services are contacted during use:
 **SeatLayer CDN (`cdn.seatlayer.io`)**
 
 Loads the seating-chart renderer only on pages containing a chart, from
-`https://cdn.seatlayer.io/seatlayer-js@1.0.0/seatlayer.js`.
+`https://cdn.seatlayer.io/seatlayer-js@1.2.1/seatlayer.js`.
 The browser sends its normal IP address, user agent and referrer; the plugin
 adds no visitor data to that script request.
 
@@ -292,7 +292,7 @@ through this plugin or your WordPress database.
 == Changelog ==
 
 = 0.2.7 =
-* Update the pinned buyer SDK CDN release to the verified 1.0.0.
+* Update the pinned buyer SDK CDN release to the verified 1.2.1.
 
 = 0.2.6 =
 * Listing update: self-serve setup with no approval step, all seven supported payment gateways, current pricing, and new answers on price, page builders, gateways and QR tickets.
