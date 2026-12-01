@@ -30,10 +30,7 @@ class SeatLayer_Settings {
 	const OPTION_GROUP  = 'seatlayer_settings';
 	const OPTION_KEY    = 'seatlayer_secret_key';
 	const OPTION_API    = 'seatlayer_api_base';
-	const OPTION_APP    = 'seatlayer_app_base';
-	const OPTION_HOSTED = 'seatlayer_hosted_checkout';
 	const DEFAULT_API   = 'https://api.seatlayer.io';
-	const DEFAULT_APP   = 'https://app.seatlayer.io';
 
 	/**
 	 * Register hooks.
@@ -58,30 +55,6 @@ class SeatLayer_Settings {
 		$value = get_option( self::OPTION_API, self::DEFAULT_API );
 		$value = is_string( $value ) && '' !== trim( $value ) ? trim( $value ) : self::DEFAULT_API;
 		return untrailingslashit( $value );
-	}
-
-	/**
-	 * App base URL — where the hosted buyer page and checkout live.
-	 */
-	public static function app_base(): string {
-		$value = get_option( self::OPTION_APP, self::DEFAULT_APP );
-		$value = is_string( $value ) && '' !== trim( $value ) ? trim( $value ) : self::DEFAULT_APP;
-		return untrailingslashit( $value );
-	}
-
-	/**
-	 * Should the buyer pay on the WordPress page instead of being redirected?
-	 *
-	 * Default FALSE. Turning this on has prerequisites the plugin cannot check
-	 * from here (see `render_page()`), and the redirect path works for everyone,
-	 * so an existing install must keep behaving exactly as it did.
-	 */
-	public static function hosted_checkout(): bool {
-		$value = get_option( self::OPTION_HOSTED, '' );
-		// Scalar check before the cast: a corrupted or hand-edited option row can
-		// hold an array, and casting one to string is a PHP warning in the log of
-		// every page that renders a chart.
-		return is_scalar( $value ) && '1' === (string) $value;
 	}
 
 	/**
@@ -146,27 +119,14 @@ class SeatLayer_Settings {
 
 		register_setting(
 			self::OPTION_GROUP,
-			self::OPTION_HOSTED,
+			self::OPTION_API,
 			array(
 				'type'              => 'string',
-				'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ),
-				'default'           => '',
+				'sanitize_callback' => array( __CLASS__, 'sanitize_base_url' ),
+				'default'           => self::DEFAULT_API,
 				'show_in_rest'      => false,
 			)
 		);
-
-		foreach ( array( self::OPTION_API => self::DEFAULT_API, self::OPTION_APP => self::DEFAULT_APP ) as $option => $default ) {
-			register_setting(
-				self::OPTION_GROUP,
-				$option,
-				array(
-					'type'              => 'string',
-					'sanitize_callback' => array( __CLASS__, 'sanitize_base_url' ),
-					'default'           => $default,
-					'show_in_rest'      => false,
-				)
-			);
-		}
 	}
 
 	/**
@@ -203,24 +163,6 @@ class SeatLayer_Settings {
 		}
 
 		return $value;
-	}
-
-	/**
-	 * Sanitize a checkbox to '1' or ''.
-	 *
-	 * An unchecked box submits nothing, and WordPress hands this callback `null`
-	 * in that case — which is precisely how "off" arrives. Unlike the secret key,
-	 * an absent value here must NOT keep the stored one, or the box could never
-	 * be turned back off.
-	 *
-	 * Anything that is not the scalar '1' is off, including an array: a POST can
-	 * name any field as `option[]`, and casting that to string is a PHP warning
-	 * rather than a decision.
-	 *
-	 * @param mixed $value Raw submitted value.
-	 */
-	public static function sanitize_checkbox( $value ): string {
-		return ( is_scalar( $value ) && '1' === (string) $value ) ? '1' : '';
 	}
 
 	/**
@@ -309,36 +251,7 @@ class SeatLayer_Settings {
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Checkout', 'seatlayer-seating-charts' ); ?></th>
 						<td>
-							<label>
-								<input
-									type="checkbox"
-									name="<?php echo esc_attr( self::OPTION_HOSTED ); ?>"
-									value="1"
-									<?php checked( self::hosted_checkout() ); ?>
-								/>
-								<?php esc_html_e( 'Let buyers pay without leaving this site', 'seatlayer-seating-charts' ); ?>
-							</label>
 							<p class="description" style="max-width:44em;">
-								<?php
-								esc_html_e(
-									'Off by default. Buyers are sent to SeatLayer to pay, then return with their tickets. Turn this on and the payment step appears on this page instead.',
-									'seatlayer-seating-charts'
-								);
-								?>
-							</p>
-
-							<p class="description" style="max-width:44em;">
-								<strong><?php esc_html_e( 'Requires:', 'seatlayer-seating-charts' ); ?></strong>
-								<?php
-								esc_html_e(
-									'in-page checkout enabled on your SeatLayer account. It is granted per account. Ask SeatLayer if you are not sure. Without it this setting quietly does nothing and buyers take the normal redirect, so switching it on early breaks nothing.',
-									'seatlayer-seating-charts'
-								);
-								?>
-							</p>
-
-							<p class="description" style="max-width:44em;">
-								<strong><?php esc_html_e( 'What this changes, honestly:', 'seatlayer-seating-charts' ); ?></strong>
 								<?php
 								esc_html_e(
 									'Some gateways collect payment entirely on this page, so the buyer never leaves. Card gateways that open their own page bring the buyer back to this exact page afterwards instead of finishing on SeatLayer. That return needs the one step below.',
@@ -395,23 +308,6 @@ class SeatLayer_Settings {
 						</td>
 					</tr>
 
-					<tr>
-						<th scope="row">
-							<label for="seatlayer_app_base"><?php esc_html_e( 'Checkout URL', 'seatlayer-seating-charts' ); ?></label>
-						</th>
-						<td>
-							<input
-								type="url"
-								id="seatlayer_app_base"
-								name="<?php echo esc_attr( self::OPTION_APP ); ?>"
-								value="<?php echo esc_attr( self::app_base() ); ?>"
-								class="regular-text code"
-							/>
-							<p class="description">
-								<?php esc_html_e( 'Where buyers are sent to pay. Leave as-is unless SeatLayer told you otherwise.', 'seatlayer-seating-charts' ); ?>
-							</p>
-						</td>
-					</tr>
 				</table>
 
 				<?php submit_button(); ?>

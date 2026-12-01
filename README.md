@@ -111,22 +111,12 @@ evaluate your own chart, WordPress theme and target devices before opening sales
 - Manage venue layouts, ticket types, pricing, offers, orders, and issued
   tickets from the SeatLayer dashboard
 
-## Checkout choices
+## Checkout
 
-### Hosted checkout (default)
-
-The chart runs on the WordPress page. After choosing seats, the buyer continues
-to SeatLayer's hosted buyer page to complete checkout. This requires the least
-WordPress configuration and remains the automatic fallback.
-
-### In-page checkout (optional)
-
-Enable **Let buyers pay without leaving this site** under
-**Settings → SeatLayer** once in-page checkout is on for your SeatLayer account;
-until then the setting changes nothing and buyers use hosted checkout. Some
-gateways collect payment on the page itself; a gateway that opens its own secure
-checkout returns the buyer to the same WordPress page. Add your site's address
-once in SeatLayer so the buyer returns to your page.
+The chart and the checkout both run on the WordPress page. Some gateways take
+payment on the page itself. A gateway that opens its own secure checkout
+returns the buyer to the same WordPress page once you add your site's address
+in SeatLayer; until then, the buyer finishes on SeatLayer's confirmation page.
 
 ## Frequently asked questions
 

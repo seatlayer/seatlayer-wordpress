@@ -85,15 +85,10 @@ for block settings and shortcode options.
 
 = Accept payments into your own payment account =
 
-**Hosted checkout:** buyers continue from seat selection to SeatLayer's hosted
-event page and pay, with the money paid into your own account.
-
-**Checkout from your WordPress page:** once in-page checkout is on for your
-SeatLayer account, enable **Let buyers pay without leaving this site** under
-**Settings → SeatLayer**. In-page gateways collect payment on the page itself;
-a redirecting gateway opens its own secure checkout and returns the buyer to
-the WordPress page. Add your site's address once in SeatLayer so
-the buyer returns to your page. Hosted checkout remains the fallback.
+Buyers pay on your WordPress page, and the money goes into your own account.
+Some gateways take payment on the page itself. A gateway that opens its own
+secure checkout returns the buyer to your page once you add your site's address
+in SeatLayer; until then, the buyer finishes on SeatLayer's confirmation page.
 
 SeatLayer supports 14 payment gateways, including Stripe, PayPal and Square.
 Ticket money goes straight to your own account.
@@ -241,17 +236,18 @@ On chart load, fetches the layout and live availability. During selection and
 checkout, creates seat holds and payment sessions. Requests include the event
 key and selected inventory; payment also needs the buyer's email and optional
 name. Payment starts with the hold ID, and SeatLayer computes the amount from
-its records. Optional in-page checkout sends the page URL so a card buyer returns to
-it; SeatLayer only uses it if it matches a site address you added.
+its records. Checkout also sends the page URL so a card buyer returns to it; SeatLayer
+only uses it if it matches a site address you added.
 
 If an administrator saves a secret key, the WordPress server uses it to list
 events in the block editor. That key is not sent to visitors.
 
 **SeatLayer hosted buyer page (`app.seatlayer.io`)**
 
-For hosted checkout, redirects the buyer to
-`https://app.seatlayer.io/e/EVENT?hold=HOLD_ID` after seat selection.
-The URL carries the event key and hold ID, not an amount or buyer details.
+If your site's address is not added in SeatLayer, a buyer who pays on a
+gateway's own checkout page returns to `https://app.seatlayer.io/e/EVENT`,
+SeatLayer's confirmation page. The URL carries the event key and a one-time
+return code, not an amount, a hold ID or buyer details.
 
 **The organizer's payment gateway (one of the 14 SeatLayer supports, such as Stripe, PayPal or Square)**
 
@@ -287,11 +283,12 @@ through this plugin or your WordPress database.
 6. Stadium-scale seat map: a large arena chart in the same buyer renderer.
 7. The SeatLayer seating chart block in the WordPress block editor, with its block settings.
 8. The seating chart shortcode in the block editor, for classic and page-builder layouts.
-9. Plugin settings page in wp-admin, where the optional server-side secret key and checkout return settings live
+9. Plugin settings page in wp-admin, with the optional server-side secret key and the step that returns card buyers to your page
 
 == Changelog ==
 
 = 0.2.7 =
+* Checkout now always opens on your WordPress page. The redirect to SeatLayer's event page, which arrived with no seats in the cart, is removed, together with the "Let buyers pay without leaving this site" and "Checkout URL" settings.
 * Update the pinned buyer SDK CDN release to the verified 1.2.1.
 
 = 0.2.6 =

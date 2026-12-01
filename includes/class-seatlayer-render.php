@@ -117,9 +117,6 @@ class SeatLayer_Render {
 		 * to. The server ignores anything outside the account's declared origins,
 		 * so it is not exploitable — but it buys nothing over reading it client
 		 * side, and it is not a habit worth forming.)
-		 *
-		 * `hostedCheckout` below is the gate: a returnUrl is only ever consulted by
-		 * a redirecting gateway under hosted checkout, so handoff mode sends none.
 		 */
 		return array(
 			'event'          => $event,
@@ -128,14 +125,6 @@ class SeatLayer_Render {
 			'locale'         => isset( $atts['locale'] ) ? sanitize_text_field( (string) $atts['locale'] ) : '',
 			'currency'       => isset( $atts['currency'] ) ? strtoupper( sanitize_text_field( (string) $atts['currency'] ) ) : '',
 			'apiBase'        => SeatLayer_Settings::api_base(),
-			'appBase'        => SeatLayer_Settings::app_base(),
-			/*
-			 * Site-wide, not per-chart. Whether a buyer can pay in place is a
-			 * property of the ACCOUNT and of this site's declared origin — the same
-			 * answer for every chart on the site. A shortcode attribute would only
-			 * invite two pages to disagree about a fact neither of them owns.
-			 */
-			'hostedCheckout' => SeatLayer_Settings::hosted_checkout(),
 			/*
 			 * Buyer-facing strings are translated HERE and travel with the config,
 			 * rather than being hardcoded in frontend.js. That keeps every string

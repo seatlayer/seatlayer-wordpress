@@ -53,12 +53,13 @@ node tests/frontend-options.js
 The two harnesses stub only what the code under test touches, so they exercise
 the real files. They are `export-ignore`d and are not in the ZIP.
 
-- `tests/settings-logic.php` covers the settings class's pure logic: the checkbox
-  sanitizer, the secret-key sanitizer (an empty submission keeps the stored key,
+- `tests/settings-logic.php` covers the settings class's pure logic: the
+  secret-key sanitizer (an empty submission keeps the stored key,
   `__remove__` clears it, a bad shape keeps it), the base-URL sanitizer refusing
   `javascript:`, `data:` and `ftp:`, and `site_origin()`.
 - `tests/frontend-options.js` runs `frontend.js` against a stub SDK and checks
-  what a `SeatPicker` is constructed with, including when `returnUrl` is sent.
+  what a `SeatPicker` is constructed with: checkout on the page, `returnUrl`,
+  no `onCheckout` handler, and no `?hold=` address anywhere in the file.
 
 These harnesses do not load WordPress. Hook and block registration, the REST
 route and its `edit_posts` gate, option round-trips, `uninstall.php` and the admin
@@ -98,14 +99,15 @@ On the same throwaway install:
   tick Remove.
 - Put the block on a page, pick an event, and view the page as a logged-out
   visitor.
-- Select seats and check out against an event with a **test-mode** gateway.
-- Tick the Checkout setting and repeat. With an account that does not have
-  in-page checkout, the buyer must still get the redirect.
-- Check the return trip with the Checkout setting on and a test-mode Stripe event:
+- Select seats and check out against an event with a **test-mode** gateway. The
+  checkout card opens over the map on the WordPress page.
+- On an event that takes no payments online, the widget's own card says so and
+  the page does not navigate.
+- Check the return trip with a test-mode Stripe event:
   - Declare this site under **Embed domains** in the SeatLayer dashboard, copying
     the address the settings screen prints. Buy a seat. The buyer lands back on
-    the WordPress page with `?order=…&status=success` appended and any existing
-    query string intact.
+    the WordPress page with `?seatlayer_checkout=success` appended, any existing
+    query string intact, and the confirmation over the map.
   - Remove that embed domain and buy again. The buyer must still complete the
     purchase and receive tickets, finishing on SeatLayer's own page. A failed
     payment or an error here blocks the release.
