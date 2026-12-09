@@ -1,14 +1,14 @@
-=== SeatLayer Seating Charts ===
+=== SeatLayer – Seating Chart, Seat Map & Reserved Seating Tickets ===
 Contributors: navincse
 Tags: seating chart, ticketing, event tickets, reserved seating, seat map
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.7
+Stable tag: 0.2.8
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
-Free WordPress seating chart and ticketing plugin. Buyers pick exact seats and pay into your own account. Block or shortcode, stadium scale.
+Free WordPress seating chart plugin for reserved seating. Buyers pick exact seats on an interactive seat map and pay into your own account.
 
 == Description ==
 
@@ -109,7 +109,7 @@ payment gateway charges its own processing fee. See
 
 == Installation ==
 
-1. Install and activate **SeatLayer Seating Charts**.
+1. Install and activate **SeatLayer – Seating Chart, Seat Map & Reserved Seating Tickets**.
 2. Sign up free at [SeatLayer](https://app.seatlayer.io/), create and publish
    a venue chart, then create your event.
 3. Set up payments under **Payments** in the SeatLayer dashboard. SeatLayer
@@ -286,6 +286,10 @@ through this plugin or your WordPress database.
 9. Plugin settings page in wp-admin, with the optional server-side secret key and the step that returns card buyers to your page
 
 == Changelog ==
+
+= 0.2.8 =
+* Listing update: new plugin name and short description.
+* Documentation and release metadata only; plugin behavior is unchanged.
 
 = 0.2.7 =
 * Checkout now always opens on your WordPress page. The redirect to SeatLayer's event page, which arrived with no seats in the cart, is removed, together with the "Let buyers pay without leaving this site" and "Checkout URL" settings.

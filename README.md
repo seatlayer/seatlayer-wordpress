@@ -45,7 +45,7 @@ Setup is self-serve with no approval step. The plugin is free; SeatLayer charges
 $0.50 per confirmed ticket, with your first 25 tickets free and no subscription.
 See [pricing](https://seatlayer.io/pricing/).
 
-1. Install and activate **SeatLayer Seating Charts** from WordPress.org.
+1. Install and activate **SeatLayer – Seating Chart, Seat Map & Reserved Seating Tickets** from WordPress.org.
 2. Create a venue, chart, event, ticket tiers, and any offers in the
    [SeatLayer dashboard](https://app.seatlayer.io/).
 3. Set up payments under **Payments**. SeatLayer supports 14 payment gateways,
@@ -132,7 +132,7 @@ charges $0.50 per ticket, with your first 25 free.
 
 ### Is there a WordPress event ticketing plugin with a seat map?
 
-Yes. SeatLayer Seating Charts puts a live seat map on any WordPress page, with
+Yes. SeatLayer puts a live seat map on any WordPress page, with
 numbered seats, tables, booths and standing areas, and SeatLayer runs the
 checkout, orders, QR and PDF tickets and the confirmation email. You design
 venues in the SeatLayer Venue Designer and manage events, prices and orders in your
