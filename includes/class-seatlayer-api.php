@@ -59,8 +59,10 @@ class SeatLayer_API {
 		$response = wp_remote_get(
 			SeatLayer_Settings::api_base() . '/v1/events',
 			array(
-				'timeout' => self::TIMEOUT,
-				'headers' => array(
+				'timeout'     => self::TIMEOUT,
+				// The list endpoint answers directly, so there is no redirect to follow.
+				'redirection' => 0,
+				'headers'     => array(
 					'Authorization' => 'Bearer ' . $key,
 					'Accept'        => 'application/json',
 				),

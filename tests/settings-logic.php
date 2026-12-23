@@ -26,7 +26,7 @@ function esc_url_raw( $u, $p = null ) {
 	return $u;
 }
 function home_url() { return $GLOBALS['home']; }
-function wp_parse_url( $u, $c = -1 ) { return parse_url( $u ); }
+function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
 function add_action() {}
 function add_options_page() {}
 function register_setting() {}
@@ -89,6 +89,11 @@ ok( 'url: https accepted',                 SeatLayer_Settings::sanitize_base_url
 ok( 'url: javascript: refused',            SeatLayer_Settings::sanitize_base_url( 'javascript:alert(1)' ), '' );
 ok( 'url: data: refused',                  SeatLayer_Settings::sanitize_base_url( 'data:text/html,x' ), '' );
 ok( 'url: ftp refused',                    SeatLayer_Settings::sanitize_base_url( 'ftp://x.example.com' ), '' );
+ok( 'url: http on this machine accepted',  SeatLayer_Settings::sanitize_base_url( 'http://localhost:8787/' ), 'http://localhost:8787' );
+$GLOBALS['opts']['seatlayer_api_base'] = 'https://api.example.test';
+$GLOBALS['errors']                     = array();
+ok( 'url: http elsewhere keeps stored',    SeatLayer_Settings::sanitize_base_url( 'http://api.example.test' ), 'https://api.example.test' );
+ok( 'url: http elsewhere says why',        $GLOBALS['errors'], array( 'seatlayer_insecure_api' ) );
 
 echo $fail === 0 ? "\nALL PASS\n" : "\n$fail FAILURE(S)\n";
 exit( $fail === 0 ? 0 : 1 );

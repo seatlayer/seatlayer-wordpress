@@ -59,7 +59,7 @@ class SeatLayer_Block {
 		register_block_type(
 			'seatlayer/chart',
 			array(
-				'api_version'     => 2,
+				'api_version'     => 3,
 				'title'           => __( 'SeatLayer seating chart', 'seatlayer-seating-charts' ),
 				'description'     => __( 'Let visitors pick seats and buy tickets.', 'seatlayer-seating-charts' ),
 				'category'        => 'embed',
@@ -108,7 +108,7 @@ class SeatLayer_Block {
 	 * @param array<string,mixed> $attributes Block attributes.
 	 */
 	public static function render( array $attributes ): string {
-		return SeatLayer_Render::markup(
+		$chart = SeatLayer_Render::markup(
 			array(
 				'event'         => isset( $attributes['event'] ) ? $attributes['event'] : '',
 				'height'        => isset( $attributes['height'] ) ? $attributes['height'] : 640,
@@ -117,5 +117,13 @@ class SeatLayer_Block {
 				'currency'      => isset( $attributes['currency'] ) ? $attributes['currency'] : '',
 			)
 		);
+
+		if ( '' === $chart ) {
+			return '';
+		}
+
+		// The wrapper carries the classes for the wide and full alignment chosen in
+		// the editor; themes read them from the block's outermost element.
+		return sprintf( '<div %1$s>%2$s</div>', get_block_wrapper_attributes(), $chart );
 	}
 }

@@ -184,8 +184,8 @@ sibling of `trunk/` that is **not** shipped to users:
 The icon is what shows in wp-admin's plugin search, so it is the one asset worth
 not skipping.
 
-`readme.txt` currently lists no screenshots. If you add them, commit the
-`screenshot-N.png` files and the matching `== Screenshots ==` captions in
-`trunk/readme.txt` in the same visit. The captions are positional (item *N*
+`readme.txt` lists nine screenshots, kept in `.wordpress-org/`. When one is
+added or removed, change the `screenshot-N.png` files and the
+`== Screenshots ==` captions together. The captions are positional (item *N*
 captions `screenshot-N.png`), so a gap shifts every caption after it. Shoot at
 1544px wide or more and keep one aspect ratio across the set.

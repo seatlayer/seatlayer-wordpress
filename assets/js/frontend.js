@@ -11,13 +11,31 @@
  *
  * Configuration arrives on a `data-seatlayer` attribute rather than an inline
  * script tag, so the plugin emits no inline JavaScript and works on sites with a
- * strict Content-Security-Policy.
+ * strict Content-Security-Policy. The API address is a site setting and arrives
+ * on this script's own tag.
  */
 (function () {
 	'use strict';
 
 	/** Marks a container as handled so a re-run cannot double-mount. */
 	var MOUNTED = 'seatlayerMounted';
+
+	/** Where a chart connects when the script tag does not say otherwise. */
+	var DEFAULT_API = 'https://api.seatlayer.io';
+
+	/**
+	 * The API address from this script's own tag. `currentScript` is empty when an
+	 * optimizer delays or combines scripts, so the tag is then looked up.
+	 */
+	function readApiBase() {
+		var tag = document.currentScript;
+		if ( ! tag || ! tag.getAttribute( 'data-seatlayer-api' ) ) {
+			tag = document.querySelector( 'script[data-seatlayer-api]' );
+		}
+		return ( tag && tag.getAttribute( 'data-seatlayer-api' ) ) || DEFAULT_API;
+	}
+
+	var apiBase = readApiBase();
 
 	function readConfig( node ) {
 		var raw = node.getAttribute( 'data-seatlayer' );
@@ -84,6 +102,7 @@
 		var options = {
 			container: node,
 			event: config.event,
+			apiBase: apiBase,
 			maxSelection: config.maxSelection || 10,
 			confirmSelection: true,
 			/**
@@ -112,9 +131,6 @@
 			returnUrl: window.location.href,
 		};
 
-		if ( config.apiBase ) {
-			options.apiBase = config.apiBase;
-		}
 		if ( config.locale ) {
 			options.locale = config.locale;
 		}

@@ -168,6 +168,8 @@ class SeatLayer_Settings {
 	/**
 	 * Sanitize a base URL, refusing anything that is not http(s).
 	 *
+	 * Plain http is accepted only for a server on this machine.
+	 *
 	 * @param mixed $value Raw submitted value.
 	 */
 	public static function sanitize_base_url( $value ): string {
@@ -176,6 +178,19 @@ class SeatLayer_Settings {
 			return '';
 		}
 		$clean = esc_url_raw( $value, array( 'http', 'https' ) );
+
+		$scheme = strtolower( (string) wp_parse_url( $clean, PHP_URL_SCHEME ) );
+		$host   = strtolower( (string) wp_parse_url( $clean, PHP_URL_HOST ) );
+		if ( 'http' === $scheme && ! in_array( $host, array( 'localhost', '127.0.0.1', '[::1]' ), true ) ) {
+			add_settings_error(
+				self::OPTION_API,
+				'seatlayer_insecure_api',
+				__( 'The API URL must start with https://. Your previous address was kept.', 'seatlayer-seating-charts' ),
+				'error'
+			);
+			return self::api_base();
+		}
+
 		return untrailingslashit( $clean );
 	}
 
@@ -200,8 +215,6 @@ class SeatLayer_Settings {
 				);
 				?>
 			</p>
-
-			<?php settings_errors( self::OPTION_KEY ); ?>
 
 			<form method="post" action="options.php">
 				<?php settings_fields( self::OPTION_GROUP ); ?>
@@ -264,7 +277,7 @@ class SeatLayer_Settings {
 								<strong><?php esc_html_e( 'Do this, or the return is ignored:', 'seatlayer-seating-charts' ); ?></strong>
 								<?php
 								esc_html_e(
-									'In your SeatLayer dashboard, add this site to your account\'s embed domains, exactly as shown:',
+									'In your SeatLayer dashboard, open Developer > Embed and add this site under Embed domains, exactly as shown:',
 									'seatlayer-seating-charts'
 								);
 								?>
