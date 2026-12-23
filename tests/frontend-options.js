@@ -42,8 +42,9 @@ function makeNode( config ) {
  * Run frontend.js once with one chart node on the page, and return the options
  * the SDK was constructed with (or null if it never was).
  */
-function run( config, { withSdk = true } = {} ) {
+function run( config, { withSdk = true, tagApi = 'https://api.seatlayer.io', currentScript = true } = {} ) {
 	const node = makeNode( config );
+	const scriptTag = { getAttribute: ( n ) => ( n === 'data-seatlayer-api' ? tagApi : null ) };
 	let captured = null;
 
 	const win = {
@@ -63,6 +64,9 @@ function run( config, { withSdk = true } = {} ) {
 
 	const doc = {
 		readyState: 'complete',
+		currentScript: currentScript ? scriptTag : null,
+		querySelector: ( sel ) =>
+			sel === 'script[data-seatlayer-api]' && tagApi ? scriptTag : null,
 		querySelectorAll: ( sel ) => ( sel === '.seatlayer-chart' ? [ node ] : [] ),
 		addEventListener: () => {},
 		createElement: () => ( { className: '', textContent: '' } ),
@@ -78,7 +82,6 @@ function run( config, { withSdk = true } = {} ) {
 const BASE = {
 	event: 'summer-fest',
 	maxSelection: 4,
-	apiBase: 'https://api.seatlayer.io',
 	i18n: {},
 };
 
@@ -125,8 +128,24 @@ const BASE = {
 	} );
 	ok( 'locale forwarded', options.locale, 'de' );
 	ok( 'currency forwarded', options.currency, 'EUR' );
-	ok( 'apiBase forwarded', options.apiBase, 'https://api.seatlayer.io' );
 	ok( 'maxSelection forwarded', options.maxSelection, 4 );
+}
+
+/* ---- the API address is a site setting on the script tag ---- */
+{
+	const own = 'https://api.example.test';
+	ok( 'apiBase comes from the script tag', run( { ...BASE }, { tagApi: own } ).options.apiBase, own );
+	ok(
+		'apiBase: found when an optimizer hides currentScript',
+		run( { ...BASE }, { tagApi: own, currentScript: false } ).options.apiBase,
+		own
+	);
+	ok( 'apiBase: SeatLayer when no tag names one', run( { ...BASE }, { tagApi: null } ).options.apiBase, 'https://api.seatlayer.io' );
+	ok(
+		'apiBase: config from an older version does not change it',
+		run( { ...BASE, apiBase: 'https://old.example.test' }, { tagApi: own } ).options.apiBase,
+		own
+	);
 }
 
 /* ---- no SDK on the page: error shown, and nothing constructed ---- */

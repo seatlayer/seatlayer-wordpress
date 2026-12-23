@@ -36,6 +36,7 @@ class SeatLayer_Render {
 	public static function init(): void {
 		add_shortcode( 'seatlayer_chart', array( __CLASS__, 'shortcode' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
+		add_filter( 'script_loader_tag', array( __CLASS__, 'add_api_address' ), 10, 2 );
 	}
 
 	/**
@@ -51,7 +52,7 @@ class SeatLayer_Render {
 	public static function register_assets(): void {
 		/*
 		 * `null` version, deliberately: the version is already IN the CDN path
-		 * (`seatlayer-js@1.2.1/`), and appending `?ver=` to a third-party URL we do
+		 * (`seatlayer-js@1.7.8/`), and appending `?ver=` to a third-party URL we do
 		 * not control only risks splitting its cache for no benefit. Plugin Check
 		 * flags a missing version as a warning; this is the case it warns about
 		 * not applying to.
@@ -72,6 +73,32 @@ class SeatLayer_Render {
 			array(),
 			SEATLAYER_VERSION
 		);
+	}
+
+	/**
+	 * Put the configured API address on the frontend script's own tag.
+	 *
+	 * The address is a site setting, the same for every chart on the page. A data
+	 * attribute keeps the plugin free of inline JavaScript.
+	 *
+	 * @param string $tag    The `<script>` tag WordPress is about to print.
+	 * @param string $handle The script's handle.
+	 */
+	public static function add_api_address( $tag, $handle ) {
+		if ( self::HANDLE_FRONTEND !== $handle || ! is_string( $tag ) ) {
+			return $tag;
+		}
+
+		$html = new WP_HTML_Tag_Processor( $tag );
+		while ( $html->next_tag( 'script' ) ) {
+			// Skip an inline script another plugin attached before or after ours.
+			if ( null !== $html->get_attribute( 'src' ) ) {
+				$html->set_attribute( 'data-seatlayer-api', SeatLayer_Settings::api_base() );
+				break;
+			}
+		}
+
+		return $html->get_updated_html();
 	}
 
 	/**
@@ -124,7 +151,6 @@ class SeatLayer_Render {
 			'maxSelection'   => $max_selection,
 			'locale'         => isset( $atts['locale'] ) ? sanitize_text_field( (string) $atts['locale'] ) : '',
 			'currency'       => isset( $atts['currency'] ) ? strtoupper( sanitize_text_field( (string) $atts['currency'] ) ) : '',
-			'apiBase'        => SeatLayer_Settings::api_base(),
 			/*
 			 * Buyer-facing strings are translated HERE and travel with the config,
 			 * rather than being hardcoded in frontend.js. That keeps every string
@@ -145,6 +171,8 @@ class SeatLayer_Render {
 	 * the plugin adds no inline JavaScript and stays compatible with sites running
 	 * a strict Content-Security-Policy.
 	 *
+	 * The API address is on the script tag; see add_api_address().
+	 *
 	 * @param array<string,mixed> $atts Raw attributes.
 	 */
 	public static function markup( array $atts ): string {
@@ -163,7 +191,9 @@ class SeatLayer_Render {
 
 		self::enqueue();
 
-		$json = wp_json_encode( $config );
+		// The HEX flags write quotes, ampersands and angle brackets as \u escapes, so
+		// every value reads back from the attribute exactly as given.
+		$json = wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
 		if ( false === $json ) {
 			return '';
 		}
