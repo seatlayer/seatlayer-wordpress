@@ -2,9 +2,9 @@
 Contributors: navincse
 Tags: seating chart, ticketing, event tickets, reserved seating, seat map
 Requires at least: 6.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.8
+Stable tag: 0.2.9
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -152,14 +152,14 @@ paid to your own account. Need a payment gateway that is not among the 14? Ask S
 
 Yes. Each buyer gets a confirmation email with a QR code and a printable PDF
 ticket for every seat, and your staff scan tickets at the door with the
-SeatLayer iPhone app or any phone browser.
+SeatLayer app for iPhone or Android, or any phone browser.
 
 = Can I sell at the box office and scan tickets at the door? =
 
 Yes, from your SeatLayer account. Staff sell at the counter from the same live
 seat map and print on an 80 mm roll or A4, and a seat sold at the counter is
 gone from your WordPress page at once. At the door, staff scan each ticket with
-the SeatLayer iPhone app or any phone browser, and both are included in the
+the SeatLayer app for iPhone or Android, or any phone browser. All of this is included in the
 $0.50 ticket price.
 
 = Can I sell tickets for a stadium or arena from WordPress? =
@@ -226,7 +226,7 @@ requires a SeatLayer account. These services are contacted during use:
 **SeatLayer CDN (`cdn.seatlayer.io`)**
 
 Loads the seating-chart renderer only on pages containing a chart, from
-`https://cdn.seatlayer.io/seatlayer-js@1.2.1/seatlayer.js`.
+`https://cdn.seatlayer.io/seatlayer-js@1.7.8/seatlayer.js`.
 The browser sends its normal IP address, user agent and referrer; the plugin
 adds no visitor data to that script request.
 
@@ -235,9 +235,17 @@ adds no visitor data to that script request.
 On chart load, fetches the layout and live availability. During selection and
 checkout, creates seat holds and payment sessions. Requests include the event
 key and selected inventory; payment also needs the buyer's email and optional
-name. Payment starts with the hold ID, and SeatLayer computes the amount from
+name. If the event asks for more, such as a phone number, answers to the organizer's
+questions, a discount code or a yes to news by email, checkout sends what the
+buyer enters. Hold requests carry a random ID that the browser tab keeps until
+it closes; it limits how many seats one buyer can hold and says nothing about
+who they are. Payment starts with the hold ID, and SeatLayer computes the amount from
 its records. Checkout also sends the page URL so a card buyer returns to it; SeatLayer
 only uses it if it matches a site address you added.
+
+When a chart loads, or fails to load, the page also sends SeatLayer a short
+technical report: the event key, loading times or the error, the number of seats
+and the renderer version. It contains no buyer details and no seat choice.
 
 If an administrator saves a secret key, the WordPress server uses it to list
 events in the block editor. That key is not sent to visitors.
@@ -286,6 +294,18 @@ through this plugin or your WordPress database.
 9. Plugin settings page in wp-admin, with the optional server-side secret key and the step that returns card buyers to your page
 
 == Changelog ==
+
+= 0.2.9 =
+* Update the pinned buyer SDK CDN release from 1.2.1 to the verified 1.7.8.
+* The checkout card takes discount codes, shows booking fees and group discounts, and says clearly what happened after a declined, refunded or repeated payment.
+* 3D venues have a new look, and a chart set to open in 3D now does so on your page.
+* Buttons for venue levels show the names you gave them.
+* Your theme's styles for headings and paragraphs no longer change the seat map or the checkout card.
+* Security and reliability improvements.
+* The settings page shows a rejected key once instead of twice, and says where to add your site's address in SeatLayer.
+* Wide and full alignment, chosen in the block toolbar, now take effect on the page.
+* The block uses the current WordPress block version. Tested with WordPress 7.2.
+* Describe the load report, the hold ID and the optional checkout answers under External services.
 
 = 0.2.8 =
 * Listing update: new plugin name and short description.

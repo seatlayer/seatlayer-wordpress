@@ -157,7 +157,7 @@ there.
 Yes, from your SeatLayer account. Staff sell at the counter from the same live
 seat map and print on an 80 mm roll or A4, and a seat sold at the counter is
 gone from your WordPress page at once. At the door, staff scan each ticket with
-the SeatLayer iPhone app or any phone browser, and both are included in the
+the SeatLayer app for iPhone or Android, or any phone browser. All of this is included in the
 $0.50 ticket price.
 
 ### Does this work with WooCommerce?
@@ -225,7 +225,7 @@ Benchmarked on public 100,000-, 150,000- and 200,000-seat venue fixtures on 15 S
 
 The plugin intentionally has no runtime Composer or npm dependency. WordPress's
 HTTP layer handles the small server-side API surface, while the public seating
-experience loads the exact `seatlayer-js@1.2.1` browser SDK release only when
+experience loads the exact `seatlayer-js@1.7.8` browser SDK release only when
 required. Update `SEATLAYER_SDK_VERSION` and the documented CDN URL together
 after verifying the new release.
 
