@@ -48,11 +48,13 @@ function run( config, { withSdk = true, tagApi = 'https://api.seatlayer.io', cur
 	let captured = null;
 
 	const went = [];
+	const onLoad = [];
 	const win = {
 		location: {
 			href: 'https://shop.example.com/tickets/?utm_source=news#seats',
 			assign: ( url ) => went.push( url ),
 		},
+		addEventListener: ( name, run ) => name === 'load' && onLoad.push( run ),
 	};
 	if ( withSdk ) {
 		win.seatlayer = {
@@ -77,7 +79,7 @@ function run( config, { withSdk = true, tagApi = 'https://api.seatlayer.io', cur
 	const fn = new Function( 'window', 'document', 'fetch', fs.readFileSync( SRC, 'utf8' ) );
 	fn( win, doc, fetch );
 
-	return { options: captured, node, href: win.location.href, went };
+	return { options: captured, node, href: win.location.href, went, win, doc, loaded: () => onLoad.forEach( ( run ) => run() ) };
 }
 
 const BASE = {
@@ -195,6 +197,36 @@ async function members() {
 	const { options, went, href } = run( site );
 	options.onMemberLogin();
 	ok( 'Sign in: comes back to this exact page', went.join(), site.signInUrl + '&back=' + encodeURIComponent( href ) );
+}
+
+/* ---- a sale reaches the page's own ad tags, through SeatLayer's script ---- */
+{
+	const told = [];
+	const script = {
+		trackSales: ( { event } ) => ( {
+			adSignals: () => ( { consent: 'granted' } ),
+			onOrderConfirmed: ( order ) => told.push( event + ' ' + order.orderId ),
+		} ),
+	};
+
+	const here = run( { ...BASE } );
+	ok( 'sales script not here: the payment goes on without ad ids', here.options.adSignals(), null );
+	here.win.SeatLayerEvents = script;
+	ok( 'sales script here: the ad ids go with the payment', here.options.adSignals()?.consent, 'granted' );
+	here.options.onOrderConfirmed( { orderId: 'o1' } );
+	ok( 'a paid order is told once', told.join(), 'summer-fest o1' );
+
+	const late = run( { ...BASE } );
+	late.doc.readyState = 'interactive';
+	late.options.onOrderConfirmed( { orderId: 'o2' } );
+	late.win.SeatLayerEvents = script;
+	late.loaded();
+	ok( 'paid before the script is here: told when the page has loaded', told.join(), 'summer-fest o1,summer-fest o2' );
+
+	const blocked = run( { ...BASE } );
+	blocked.options.onOrderConfirmed( { orderId: 'o3' } );
+	blocked.loaded();
+	ok( 'script blocked: nothing breaks, nothing is told', told.length, 2 );
 }
 
 members().then( () => {

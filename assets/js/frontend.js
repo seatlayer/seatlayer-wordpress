@@ -96,6 +96,35 @@
 		} );
 	}
 
+	/**
+	 * What tells this page's own ad tags of a sale, from SeatLayer's script; null while that is not here.
+	 *
+	 * Asked when a payment starts and when an order is paid, so the map never waits for that script.
+	 */
+	function salesOptions( event ) {
+		var events = window.SeatLayerEvents;
+		return events && typeof events.trackSales === 'function' ? events.trackSales( { event: event } ) : null;
+	}
+
+	/** A buyer back from the payment page can be told of the order before that script is here. */
+	function reportSale( event, order ) {
+		var sales = salesOptions( event );
+		if ( sales ) {
+			sales.onOrderConfirmed( order );
+		} else if ( document.readyState !== 'complete' ) {
+			window.addEventListener(
+				'load',
+				function () {
+					sales = salesOptions( event );
+					if ( sales ) {
+						sales.onOrderConfirmed( order );
+					}
+				},
+				{ once: true }
+			);
+		}
+	}
+
 	function mount( node ) {
 		if ( node.dataset[ MOUNTED ] === '1' ) {
 			return;
@@ -151,6 +180,13 @@
 			 * them.
 			 */
 			returnUrl: window.location.href,
+			adSignals: function () {
+				var sales = salesOptions( config.event );
+				return sales && sales.adSignals();
+			},
+			onOrderConfirmed: function ( order ) {
+				reportSale( config.event, order );
+			},
 		};
 
 		if ( config.locale ) {

@@ -68,15 +68,15 @@ class SeatLayer_Render {
 			true
 		);
 
-		// SeatLayer's event card and button. Its address names a major version, so it
-		// gets fixes without a plugin release, and it loads the seat map on the first click.
+		// SeatLayer's event card and button, and what tells the page's ad tags of a sale. Its address names a major
+		// version, so it gets fixes without a plugin release. Nothing on the page waits for it.
 		wp_register_script( // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 			self::HANDLE_BUTTON,
 			SeatLayer_Settings::app_base() . '/sl-event-widget@0.js',
 			array(),
 			null,
 			array(
-				'strategy'  => 'defer',
+				'strategy'  => 'async',
 				'in_footer' => true,
 			)
 		);
@@ -121,6 +121,7 @@ class SeatLayer_Render {
 	private static function enqueue(): void {
 		wp_enqueue_script( self::HANDLE_SDK );
 		wp_enqueue_script( self::HANDLE_FRONTEND );
+		wp_enqueue_script( self::HANDLE_BUTTON );
 		wp_enqueue_style( self::HANDLE_FRONTEND );
 	}
 
@@ -324,6 +325,8 @@ class SeatLayer_Render {
 		) + self::shared_attributes( $config );
 		if ( 'page' === $config['open'] ) {
 			$attributes['data-mode'] = 'link';
+		} else {
+			$attributes['data-track-sales'] = ''; // A sale in the popup reaches the ad tags of this page.
 		}
 		if ( '' !== $config['buttonText'] ) {
 			$attributes['data-button-text'] = $config['buttonText'];

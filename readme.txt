@@ -297,12 +297,25 @@ SeatLayer who is signed in: their email address, name and member ID. It does so
 when a signed-in visitor uses a seat map or opens your ticket site, and when they
 sign out. Nothing is sent for visitors who are not signed in.
 
+When a payment for a paid ticket starts, it can also carry what your ad tags stored
+in the browser: Meta's `_fbp` and `_fbc`, TikTok's `_ttp` and click ID, and the
+page's address. SeatLayer keeps them, with the buyer's IP address and browser, only
+if you set up server events for Meta or TikTok there, to tell them of the sale. Nothing is sent after a visitor's no: a
+no to marketing or statistics cookies in a consent plugin that works with the WP
+Consent API, or a browser that asks not to be tracked. If your site has no such
+plugin, SeatLayer keeps them only for visitors outside the EU, the UK and
+Switzerland.
+
 **SeatLayer event card, button and event pages (`app.seatlayer.io`)**
 
-A page with an event card or a button loads its script from
-`https://app.seatlayer.io/sl-event-widget@0.js`. The script reads the event's
-public details from the SeatLayer API, and loads the seat map from the SeatLayer
-CDN when a visitor presses the button. A button that opens your ticket site leads
+A page with an event card, a button or a seat map loads a script from
+`https://app.seatlayer.io/sl-event-widget@0.js`. For a card or a button, the
+script reads the event's public details from the SeatLayer API, and loads the seat
+map from the SeatLayer CDN when a visitor presses the button. After a paid order,
+it tells the ad tags that are already on your page (Meta Pixel, TikTok Pixel,
+Google tag or Tag Manager) of the sale: the event, the amount, the number of
+tickets and a code that can't be turned back into the order. It adds no tag of its
+own, and tells nothing after a visitor's no. A button that opens your ticket site leads
 to the event's page at `https://app.seatlayer.io/e/EVENT`, or on your own ticket
 site address.
 
@@ -358,6 +371,7 @@ through this plugin or your WordPress database.
 * New: show an event card or a Book now button in place of the seat map, or the seat map to look at with a Book now button. It opens the seat map in a popup, or the event on your ticket site.
 * New: people who are signed in on your site can buy as themselves, with their member ID on the order. Choose where they sign in under Settings > SeatLayer.
 * New: events for members only sell on your WordPress page. Everyone can choose seats. Visitors sign in on your site when they press Book now, and come back to the same seats.
+* New: a sale on your page reaches the ad tags your site already has: Meta Pixel, TikTok Pixel, Google tag or Tag Manager. If your own code sends the sale already, remove that code, or it counts twice.
 * New: your ticket site follows the cookie choice made on your WordPress site, with a consent plugin that works with the WP Consent API.
 * The secret key can be set in wp-config.php as SEATLAYER_SECRET_KEY.
 * Update the pinned buyer SDK CDN release from 1.7.8 to the verified 1.9.0.
