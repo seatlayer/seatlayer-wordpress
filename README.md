@@ -139,8 +139,8 @@ signed in buys as themselves: name and email are filled in, and the order has
 their member ID. Everyone else still buys as a guest.
 
 For an event that is for members only, everyone can look at the seat map and
-choose seats. **Continue** then asks them to sign in, and brings them back to the
-same seats.
+choose seats. They sign in when they go to hold them, and come back to the same
+seats.
 
 1. In SeatLayer, make a Custom key with **Read events** and **Sign customers in**,
    and add your site under **Embed domains**.

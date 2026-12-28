@@ -498,7 +498,7 @@ class SeatLayer_Settings {
 				<p class="description" style="max-width:44em;">
 					<?php
 					esc_html_e(
-						'Choose the page where your members sign in or register, such as the My account page of WooCommerce or the login page of your membership plugin. Whoever is signed in buys as themselves: name and email are filled in, and the order has their member ID. For an event that is for members only, everyone can look at the seat map and choose seats. Continue then asks them to sign in, and brings them back to the same seats.',
+						'Choose the page where your members sign in or register, such as the My account page of WooCommerce or the login page of your membership plugin. Whoever is signed in buys as themselves: name and email are filled in, and the order has their member ID. For an event that is for members only, everyone can look at the seat map and choose seats. They sign in when they go to hold them, and come back to the same seats.',
 						'seatlayer-seating-charts'
 					);
 					?>

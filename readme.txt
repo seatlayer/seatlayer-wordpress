@@ -83,8 +83,8 @@ themselves: name and email are filled in, and the order has their member ID.
 Everyone else still buys as a guest.
 
 For an event that is for members only, everyone can look at the seat map and
-choose seats. Continue then asks them to sign in, and brings them back to the
-same seats.
+choose seats. They sign in when they go to hold them, and come back to the same
+seats.
 
 = Gutenberg block and seating chart shortcode =
 
@@ -231,7 +231,7 @@ line items or orders.
 
 Yes. Turn on **Members only** for the event in SeatLayer, and choose in the
 plugin's settings where people sign in. Everyone can look at the seat map and
-choose seats. Continue asks them to sign in on your page, and brings them back to
+choose seats. When they go to hold them, they sign in on your site and come back to
 the same seats. It works with any plugin that signs people in as WordPress users.
 
 = Why does a member get an email to confirm their address? =
@@ -357,7 +357,7 @@ through this plugin or your WordPress database.
 = 0.3.0 =
 * New: show an event card or a Book now button in place of the seat map, or the seat map to look at with a button under it. It opens the seat map in a popup, or the event on your ticket site.
 * New: people who are signed in on your site can buy as themselves, with their member ID on the order. Choose where they sign in under Settings > SeatLayer.
-* New: events for members only sell on your WordPress page. Everyone can choose seats; Continue asks visitors to sign in on your page and brings them back to the same seats.
+* New: events for members only sell on your WordPress page. Everyone can choose seats. Visitors sign in on your site when they go to hold them, and come back to the same seats.
 * New: your ticket site follows the cookie choice made on your WordPress site, with a consent plugin that works with the WP Consent API.
 * The secret key can be set in wp-config.php as SEATLAYER_SECRET_KEY.
 * Update the pinned buyer SDK CDN release from 1.7.8 to the verified 1.9.0.
