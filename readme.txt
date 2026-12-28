@@ -24,8 +24,8 @@ then publish them on WordPress with a Gutenberg block or shortcode.
 
 = Scale evidence =
 
-Tested on public venue files in September 2026: a 200,000-seat stadium is
-ready to browse in 1.95 s on desktop. For buyers on one event at the same time,
+Tested on public venue files in December 2026: a 200,000-seat stadium is
+ready to browse in 0.53 s on desktop. For buyers on one event at the same time,
 see the stadium answer under Frequently Asked Questions. Method and every run:
 https://github.com/seatlayer/seatlayer-performance ·
 Try the live stadium demo: https://app.seatlayer.io/demo/play/century-stadium-200k
@@ -165,7 +165,7 @@ $0.50 ticket price.
 = Can I sell tickets for a stadium or arena from WordPress? =
 
 Yes. SeatLayer's seat map handles stadium charts: a 200,000-seat stadium is
-ready to browse in 1.95 s on desktop. Tested at 10,000 simulated concurrent buyers on one 12,000-seat event (18 September 2026): engine-side hold latency p99 9 ms, zero server errors. Method, fixtures and run files: https://github.com/seatlayer/seatlayer-performance.
+ready to browse in 0.53 s on desktop. Tested at 10,000 simulated concurrent buyers on one 12,000-seat event (18 September 2026): engine-side hold latency p99 9 ms, zero server errors. Method, fixtures and run files: https://github.com/seatlayer/seatlayer-performance.
 Also evaluate your own chart, WordPress theme and target devices before opening sales.
 
 = Can buyers see the view from their seat in 3D? =
@@ -190,8 +190,8 @@ without a chart uses a different ticketing flow.
 
 The plugin uses SeatLayer's seat map. Read the
 [large-chart renderer measurements](https://docs.seatlayer.io/platform/renderer-performance/)
-for what it does on big venue charts: 200,000 seats chart-ready in 1.95 s on
-desktop, in a local production build. Those measure the seat map itself; also
+for what it does on big venue charts: 200,000 seats chart-ready in 0.53 s on
+desktop, with SDK 1.8.0. Those measure the seat map itself; also
 evaluate your own chart, WordPress theme and target devices before opening sales.
 
 = Does this integrate with WooCommerce checkout? =
