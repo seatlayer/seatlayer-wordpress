@@ -165,8 +165,8 @@ class SeatLayer_Render {
 			'maxSelection'   => $max_selection,
 			'locale'         => isset( $atts['locale'] ) ? sanitize_text_field( (string) $atts['locale'] ) : '',
 			'currency'       => isset( $atts['currency'] ) ? strtoupper( sanitize_text_field( (string) $atts['currency'] ) ) : '',
-			'show'           => isset( $atts['show'] ) && in_array( $atts['show'], array( 'card', 'button' ), true ) ? $atts['show'] : 'map',
-			'open'           => isset( $atts['open'] ) && 'page' === $atts['open'] ? 'page' : 'popup',
+			'show'           => isset( $atts['show'] ) && in_array( $atts['show'], array( 'look', 'card', 'button' ), true ) ? $atts['show'] : 'map',
+			'open'           => isset( $atts['open'] ) && in_array( $atts['open'], array( 'popup', 'page' ), true ) ? $atts['open'] : SeatLayer_Settings::button_opens(),
 			'buttonText'     => isset( $atts['button_text'] ) ? sanitize_text_field( (string) $atts['button_text'] ) : '',
 			/*
 			 * Buyer-facing strings are translated HERE and travel with the config,
@@ -206,6 +206,10 @@ class SeatLayer_Render {
 			return '';
 		}
 
+		if ( 'look' === $config['show'] ) {
+			return self::look_markup( $config )
+				. '<div style="margin-top:16px">' . self::button_markup( array( 'show' => 'button' ) + $config ) . '</div>';
+		}
 		if ( 'map' !== $config['show'] ) {
 			return self::button_markup( $config );
 		}
@@ -233,6 +237,56 @@ class SeatLayer_Render {
 	}
 
 	/**
+	 * The seat map to look at: live seats and prices, and nothing to choose or pay.
+	 *
+	 * @param array<string,mixed> $config Normalized attributes.
+	 */
+	private static function look_markup( array $config ): string {
+		wp_enqueue_script( self::HANDLE_BUTTON );
+
+		return sprintf(
+			'<div class="seatlayer-event"%s></div>',
+			self::attributes(
+				array(
+					'data-seatlayer-event' => $config['event'],
+					'data-view-only'       => 'true',
+					'data-height'          => (string) $config['height'],
+				) + self::shared_attributes( $config )
+			)
+		);
+	}
+
+	/**
+	 * What every tag of SeatLayer's own script needs.
+	 *
+	 * @param array<string,mixed> $config Normalized attributes.
+	 * @return array<string,string>
+	 */
+	private static function shared_attributes( array $config ): array {
+		$shared = array();
+		if ( '' !== $config['locale'] ) {
+			$shared['data-locale'] = $config['locale'];
+		}
+		if ( SeatLayer_Settings::DEFAULT_API !== SeatLayer_Settings::api_base() ) {
+			$shared['data-api'] = SeatLayer_Settings::api_base();
+		}
+		return $shared;
+	}
+
+	/**
+	 * HTML attributes, escaped, each with a space before it.
+	 *
+	 * @param array<string,string> $attributes Names and values.
+	 */
+	private static function attributes( array $attributes ): string {
+		$html = '';
+		foreach ( $attributes as $name => $value ) {
+			$html .= sprintf( ' %s="%s"', $name, esc_attr( $value ) );
+		}
+		return $html;
+	}
+
+	/**
 	 * The event card or the button alone, drawn by SeatLayer's own script.
 	 *
 	 * The link inside works without JavaScript too. Nothing here depends on who is
@@ -251,18 +305,12 @@ class SeatLayer_Render {
 			'data-checkout'        => 'hosted',
 			'data-return-url'      => 'page',
 			'data-fallback-url'    => $page,
-		);
+		) + self::shared_attributes( $config );
 		if ( 'page' === $config['open'] ) {
 			$attributes['data-mode'] = 'link';
 		}
 		if ( '' !== $config['buttonText'] ) {
 			$attributes['data-button-text'] = $config['buttonText'];
-		}
-		if ( '' !== $config['locale'] ) {
-			$attributes['data-locale'] = $config['locale'];
-		}
-		if ( SeatLayer_Settings::DEFAULT_API !== SeatLayer_Settings::api_base() ) {
-			$attributes['data-api'] = SeatLayer_Settings::api_base();
 		}
 		if ( $members ) {
 			$back                                = is_singular() ? get_permalink( get_queried_object_id() ) : false;
@@ -270,14 +318,9 @@ class SeatLayer_Render {
 			$attributes['data-login-url']         = SeatLayer_Members::sign_in_url( $back ? $back : '' );
 		}
 
-		$html = '';
-		foreach ( $attributes as $name => $value ) {
-			$html .= sprintf( ' %s="%s"', $name, esc_attr( $value ) );
-		}
-
 		return sprintf(
 			'<div class="seatlayer-event"%1$s><a href="%2$s">%3$s</a></div>',
-			$html,
+			self::attributes( $attributes ),
 			esc_url( $page ),
 			esc_html( '' === $config['buttonText'] ? __( 'Book now', 'seatlayer-seating-charts' ) : $config['buttonText'] )
 		);
@@ -297,7 +340,7 @@ class SeatLayer_Render {
 				'locale'        => '',
 				'currency'      => '',
 				'show'          => 'map',
-				'open'          => 'popup',
+				'open'          => '',
 				'button_text'   => '',
 			),
 			is_array( $atts ) ? $atts : array(),

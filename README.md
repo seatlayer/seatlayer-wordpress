@@ -72,13 +72,13 @@ authoritative.
 For an event card or a button in place of the seat map:
 
 ```text
-[seatlayer_chart event="ev_123" show="card" open="popup" button_text="Book now"]
+[seatlayer_chart event="ev_123" show="card" button_text="Book now"]
 ```
 
 | Attribute | Values | What it does |
 | --- | --- | --- |
-| `show` | `map` (default), `card`, `button` | The seat map on the page, the event with a button, or the button alone |
-| `open` | `popup` (default), `page` | The button opens the seat map in a popup, or the event on your ticket site |
+| `show` | `map` (default), `look`, `card`, `button` | The seat map on the page, the seat map to look at with a button under it, the event with a button, or the button alone |
+| `open` | `popup`, `page` | The button opens the seat map in a popup, or the event on your ticket site. What the settings say when left out |
 | `button_text` | Any words | The words on the button. `Book now` in the event's language when left out |
 
 See [the WordPress.org readme](readme.txt) for the complete requirements,
@@ -133,25 +133,31 @@ in SeatLayer; until then, the buyer finishes on SeatLayer's confirmation page.
 
 ## Sell to members
 
-Turn on **Members** under **Settings → SeatLayer**, and people who are signed in
-on your site buy as themselves. Their name and email are filled in, each order has
-their member ID, and they can buy events that are for members only. Everyone else
-still buys as a guest.
+Under **Settings → SeatLayer**, choose where people sign in on your site: the
+WordPress sign-in page, or the login page of your membership plugin. Whoever is
+signed in buys as themselves: name and email are filled in, and the order has
+their member ID. Everyone else still buys as a guest.
+
+For an event that is for members only, everyone can look at the seat map and
+choose seats. **Continue** then asks them to sign in, and brings them back to the
+same seats.
 
 1. In SeatLayer, make a Custom key with **Read events** and **Sign customers in**,
    and add your site under **Embed domains**.
-2. In WordPress, save the key, turn on **Members**, and choose which roles are
-   members and which page they sign in on.
+2. In WordPress, save the key and choose where people sign in. **More settings**
+   has the user roles that count as members.
 3. Press **Check now** on the same screen. It says in words what is missing.
-4. For events that are for members only, save the **Member login page** shown there
-   in SeatLayer, under **Settings → Customer accounts**.
+4. If you also sell on your ticket site, save the sign-in address shown there in
+   SeatLayer, under **Settings → Customer accounts → Member login**.
 
 The pages themselves stay the same for every visitor, so a page cache can keep
 them. Who is signed in is asked separately, when someone uses the seat map.
 
-SeatLayer trusts the email address it is given, so a member opens one link sent
-to that address before they first buy as a member. Two filters let a site decide
-for itself:
+On your ticket site, signing in also opens the tickets bought with the same email
+address. So a member opens one link sent to that address before they are first
+signed in there, unless your site already checks every address (**More
+settings**). The seat map on your own page never asks for it. Two filters let a
+site decide for itself:
 
 ```php
 // The club's own member number, or '' for someone who is not a member.

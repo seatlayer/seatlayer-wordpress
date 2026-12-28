@@ -69,17 +69,22 @@ duplicating ticket inventory in your WordPress database.
 
 = A Book now button, a popup, or your ticket site =
 
-Show the seat map on the page, or an event card or a button in its place. The
+Show the seat map on the page, or an event card or a button in its place. Or show
+the seat map to look at, with live seats and prices, and a button under it. The
 button opens the seat map in a popup over your page, or the event on your
-SeatLayer ticket site.
+SeatLayer ticket site. You choose once in the settings, and can choose
+differently for one block.
 
 = Sell to the members of your WordPress site =
 
-Turn on **Members** in the settings, and people who are signed in on your site
-buy as themselves. Their name and email are filled in, each order has their
-member ID, and they can buy events that are for members only. Choose which user
-roles are members, and which page they sign in on. Everyone else still buys as a
-guest.
+Choose in the settings where people sign in on your site: the WordPress sign-in
+page, or the login page of your membership plugin. Whoever is signed in buys as
+themselves: name and email are filled in, and the order has their member ID.
+Everyone else still buys as a guest.
+
+For an event that is for members only, everyone can look at the seat map and
+choose seats. Continue then asks them to sign in, and brings them back to the
+same seats.
 
 = Gutenberg block and seating chart shortcode =
 
@@ -90,10 +95,11 @@ Add the **SeatLayer seating chart** block in the WordPress editor, or use:
 Set the event, height, maximum seat selection, `locale` and `currency`. For a
 button, use:
 
-`[seatlayer_chart event="your-event" show="card" open="popup"]`
+`[seatlayer_chart event="your-event" show="card"]`
 
-`show` is `map`, `card` or `button`. `open` is `popup`, or `page` for your ticket
-site. `button_text` changes the words on the button.
+`show` is `map`, `look` (the map to look at, with a button), `card` or `button`. `open` is `popup`, or `page` for your ticket
+site; without it, the button does what the settings say. `button_text` changes
+the words on the button.
 The block supports wide/full alignment where your theme provides it. Currency
 is a display fallback; the event's configured prices remain authoritative.
 
@@ -223,17 +229,18 @@ line items or orders.
 
 = Can only the members of my website buy? =
 
-Yes. Turn on **Members only** for the event in SeatLayer, and **Members** in the
-plugin's settings. Someone who is not signed in sees that the event is for
-members, with a button to your sign-in page, and comes back to the event
-afterwards. It works with any plugin that signs people in as WordPress users.
+Yes. Turn on **Members only** for the event in SeatLayer, and choose in the
+plugin's settings where people sign in. Everyone can look at the seat map and
+choose seats. Continue asks them to sign in on your page, and brings them back to
+the same seats. It works with any plugin that signs people in as WordPress users.
 
 = Why does a member get an email to confirm their address? =
 
-Some plugins, such as WooCommerce, sign people in before their email address is
-checked. So each member opens one link, once, before they first buy as a member.
-Setting a password by email counts. If your site already checks every address,
-say so in the settings and nobody gets that email.
+Only on your ticket site, and only once. Signing in there also opens the tickets
+bought with the same email address, and some plugins, such as WooCommerce, sign
+people in before their address is checked. Setting a password by email counts. If
+your site already checks every address, say so under **More settings** and nobody
+gets that email. The seat map on your own page never asks for it.
 
 = Can two buyers purchase the same seat? =
 
@@ -285,7 +292,7 @@ and the renderer version. It contains no buyer details and no seat choice.
 If an administrator saves a secret key, the WordPress server uses it to list
 events in the block editor. That key is not sent to visitors.
 
-If an administrator turns on **Members**, the WordPress server also tells
+If an administrator chooses where people sign in, the WordPress server also tells
 SeatLayer who is signed in: their email address, name and member ID. It does so
 when a signed-in visitor uses a seat map or opens your ticket site, and when they
 sign out. Nothing is sent for visitors who are not signed in.
@@ -298,6 +305,11 @@ public details from the SeatLayer API, and loads the seat map from the SeatLayer
 CDN when a visitor presses the button. A button that opens your ticket site leads
 to the event's page at `https://app.seatlayer.io/e/EVENT`, or on your own ticket
 site address.
+
+If your buttons open your ticket site and your site has a consent plugin that works
+with the WP Consent API, the plugin keeps the visitor's cookie choice in one more
+cookie for your whole domain: `sl_consent`, with `granted` or `denied`. A ticket site
+on your own domain follows it. It is written only after the visitor has answered.
 
 If your site's address is not added in SeatLayer, a buyer who pays on a
 gateway's own checkout page returns to `https://app.seatlayer.io/e/EVENT`,
@@ -343,9 +355,10 @@ through this plugin or your WordPress database.
 == Changelog ==
 
 = 0.3.0 =
-* New: show an event card or a Book now button in place of the seat map. It opens the seat map in a popup, or the event on your ticket site.
-* New: people who are signed in on your site can buy as themselves, with their member ID on the order. Turn it on under Settings > SeatLayer.
-* New: events for members only sell on your WordPress page. Visitors who are not signed in get a button to your sign-in page and come back to the event.
+* New: show an event card or a Book now button in place of the seat map, or the seat map to look at with a button under it. It opens the seat map in a popup, or the event on your ticket site.
+* New: people who are signed in on your site can buy as themselves, with their member ID on the order. Choose where they sign in under Settings > SeatLayer.
+* New: events for members only sell on your WordPress page. Everyone can choose seats; Continue asks visitors to sign in on your page and brings them back to the same seats.
+* New: your ticket site follows the cookie choice made on your WordPress site, with a consent plugin that works with the WP Consent API.
 * The secret key can be set in wp-config.php as SEATLAYER_SECRET_KEY.
 * Update the pinned buyer SDK CDN release from 1.7.8 to the verified 1.9.0.
 

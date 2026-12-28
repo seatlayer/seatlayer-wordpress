@@ -12,16 +12,17 @@ declare( strict_types = 1 );
 
 define( 'ABSPATH', __DIR__ );
 
-$GLOBALS['opts']    = array( 'seatlayer_members' => '1' );
+$GLOBALS['opts']    = array( 'seatlayer_sign_in' => 'wordpress' );
 $GLOBALS['meta']    = array();
 $GLOBALS['filters'] = array();
 
 class WP_User {
 	public $ID         = 7;
+	public $user_login = 'ann';
 	public $user_email = 'ann@example.com';
 	public $first_name = '';
 	public $last_name  = '';
-	public $display_name = 'ann';
+	public $display_name = 'Ann L';
 	public $roles      = array( 'subscriber' );
 }
 
@@ -54,7 +55,9 @@ $ann = new WP_User();
 ok( 'no roles chosen: everyone signed in', SeatLayer_Members::member_id( $ann ), '7' );
 $GLOBALS['opts']['seatlayer_member_roles'] = array( 'member' );
 ok( 'a role that is not chosen: no member', SeatLayer_Members::member_id( $ann ), '' );
-ok( 'no member: nothing is said about an ID', SeatLayer_Members::fields( $ann ), array( 'email' => 'ann@example.com', 'name' => 'ann' ) );
+ok( 'no member: nothing is said about an ID', SeatLayer_Members::fields( $ann ), array( 'email' => 'ann@example.com', 'name' => 'Ann L' ) );
+$ann->display_name = 'ann';
+ok( 'the username is no name for a ticket', SeatLayer_Members::fields( $ann ), array( 'email' => 'ann@example.com' ) );
 $ann->roles = array( 'subscriber', 'member' );
 ok( 'one chosen role is enough', SeatLayer_Members::member_id( $ann ), '7' );
 $GLOBALS['filters']['seatlayer_member_id'] = static function () { return 'M-0042'; };
@@ -91,8 +94,8 @@ ok( 'a failed sign-in goes nowhere new', SeatLayer_Members::login_redirect( '/wp
 $_COOKIE['seatlayer_back'] = 'https://evil.example/?seatlayer=sign-in';
 ok( 'another address in the cookie is ignored', SeatLayer_Members::login_redirect( '/wp-admin/', '', $ann ), '/wp-admin/' );
 $_COOKIE['seatlayer_back']            = $target;
-$GLOBALS['opts']['seatlayer_members'] = '';
-ok( 'switched off: ignored', SeatLayer_Members::login_redirect( '/wp-admin/', '', $ann ), '/wp-admin/' );
+$GLOBALS['opts']['seatlayer_sign_in'] = '';
+ok( 'nobody signs in here: ignored', SeatLayer_Members::login_redirect( '/wp-admin/', '', $ann ), '/wp-admin/' );
 
 echo 0 === $fail ? "\nALL PASS\n" : "\n$fail FAILURE(S)\n";
 exit( 0 === $fail ? 0 : 1 );

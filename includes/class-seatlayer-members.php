@@ -24,9 +24,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Who is signed in is only ever decided on these addresses, never while a page is
  * drawn, so a page cache can keep the pages themselves.
  *
- * SeatLayer trusts the email address it is given, and WordPress plugins such as
- * WooCommerce sign people in before they have checked it. So an address counts here
- * only once its owner has opened a link sent to it.
+ * A pass only buys. A sign-in on the ticket site also opens the tickets bought with the
+ * same email address, and WordPress plugins such as WooCommerce sign people in before
+ * they have checked it. So that sign-in needs an address whose owner has opened a link
+ * sent to it.
  */
 class SeatLayer_Members {
 
@@ -132,7 +133,7 @@ class SeatLayer_Members {
 		}
 
 		$user = wp_get_current_user();
-		if ( ! SeatLayer_Settings::members_on() || ! $user->exists() || ! self::email_confirmed( $user ) ) {
+		if ( ! SeatLayer_Settings::members_on() || ! $user->exists() || '' === $user->user_email ) {
 			status_header( 401 );
 			exit;
 		}
@@ -144,7 +145,10 @@ class SeatLayer_Members {
 			exit;
 		}
 
-		self::remember( $user, $who );
+		// Without a member ID, signing out ends every sign-in of the email address: only its owner may do that.
+		if ( isset( $who['memberId'] ) || self::email_confirmed( $user ) ) {
+			self::remember( $user, $who );
+		}
 		wp_send_json(
 			array(
 				'pass'   => (string) $made['body']['pass'],
@@ -169,11 +173,8 @@ class SeatLayer_Members {
 
 		$page = SeatLayer_Settings::event_page( $event );
 		$user = wp_get_current_user();
-		if ( ! SeatLayer_Settings::members_on() || ! $user->exists() ) {
+		if ( ! SeatLayer_Settings::members_on() || ! $user->exists() || ! self::email_confirmed( $user ) ) {
 			self::leave( $page );
-		}
-		if ( ! self::email_confirmed( $user ) ) {
-			self::ask_to_confirm( $user, self::event_url( $event ), $page );
 		}
 
 		// Without a sign-in link the event still opens, and sells to a guest.
@@ -212,13 +213,12 @@ class SeatLayer_Members {
 		}
 
 		self::set_cookie( '' );
-		if ( ! self::email_confirmed( $user, $code ) ) {
-			self::ask_to_confirm( $user, $here );
-		}
-
 		if ( '' === $return ) {
 			wp_safe_redirect( $back );
 			exit;
+		}
+		if ( ! self::email_confirmed( $user, $code ) ) {
+			self::ask_to_confirm( $user, $here );
 		}
 
 		$link = self::ticket_site_link( $user, $return );
@@ -256,7 +256,10 @@ class SeatLayer_Members {
 	 */
 	public static function fields( WP_User $user ): array {
 		$name = trim( $user->first_name . ' ' . $user->last_name );
-		$name = '' === $name ? trim( $user->display_name ) : $name;
+		// Many plugins show the username until someone gives a name. That is no name for a ticket.
+		if ( '' === $name && $user->display_name !== $user->user_login ) {
+			$name = trim( $user->display_name );
+		}
 		$name = function_exists( 'mb_substr' ) ? mb_substr( $name, 0, self::NAME_MAX ) : substr( $name, 0, self::NAME_MAX );
 
 		$who = array( 'email' => $user->user_email );
@@ -343,11 +346,10 @@ class SeatLayer_Members {
 	/**
 	 * Email the confirmation link, at most once in five minutes, and say so.
 	 *
-	 * @param WP_User $user  User.
-	 * @param string  $here  The address the link comes back to.
-	 * @param string  $guest Where they can go on as a guest instead.
+	 * @param WP_User $user User.
+	 * @param string  $here The address the link comes back to.
 	 */
-	private static function ask_to_confirm( WP_User $user, string $here, string $guest = '' ): void {
+	private static function ask_to_confirm( WP_User $user, string $here ): void {
 		$waiting = 'seatlayer_confirm_' . $user->ID;
 		if ( ! get_transient( $waiting ) ) {
 			set_transient( $waiting, 1, 5 * MINUTE_IN_SECONDS );
@@ -367,9 +369,6 @@ class SeatLayer_Members {
 				$user->user_email
 			)
 		);
-		if ( '' !== $guest ) {
-			$text .= '</p><p><a href="' . esc_url( $guest ) . '">' . esc_html__( 'Go on as a guest', 'seatlayer-seating-charts' ) . '</a>';
-		}
 		self::message( __( 'Check your email', 'seatlayer-seating-charts' ), $text );
 	}
 

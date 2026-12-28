@@ -94,13 +94,13 @@ class SeatLayer_Block {
 					),
 					'show'         => array(
 						'type'    => 'string',
-						'enum'    => array( 'map', 'card', 'button' ),
+						'enum'    => array( 'map', 'look', 'card', 'button' ),
 						'default' => 'map',
 					),
 					'open'         => array(
 						'type'    => 'string',
-						'enum'    => array( 'popup', 'page' ),
-						'default' => 'popup',
+						'enum'    => array( '', 'popup', 'page' ),
+						'default' => '',
 					),
 					'buttonText'   => array(
 						'type'    => 'string',
@@ -130,7 +130,7 @@ class SeatLayer_Block {
 				'locale'        => isset( $attributes['locale'] ) ? $attributes['locale'] : '',
 				'currency'      => isset( $attributes['currency'] ) ? $attributes['currency'] : '',
 				'show'          => isset( $attributes['show'] ) ? $attributes['show'] : 'map',
-				'open'          => isset( $attributes['open'] ) ? $attributes['open'] : 'popup',
+				'open'          => isset( $attributes['open'] ) ? $attributes['open'] : '',
 				'button_text'   => isset( $attributes['buttonText'] ) ? $attributes['buttonText'] : '',
 			)
 		);

@@ -85,6 +85,7 @@
 			var blockProps = useBlockProps();
 			var events = useEvents();
 			var isMap = attributes.show === 'map';
+			var hasHeight = isMap || attributes.show === 'look';
 
 			var options = [ { label: __( 'Select an event', 'seatlayer-seating-charts' ), value: '' } ];
 			for ( var i = 0; i < events.events.length; i++ ) {
@@ -153,6 +154,7 @@
 						value: attributes.show,
 						options: [
 							{ label: __( 'The seat map on this page', 'seatlayer-seating-charts' ), value: 'map' },
+							{ label: __( 'The seat map to look at, and a button', 'seatlayer-seating-charts' ), value: 'look' },
 							{ label: __( 'The event with a button', 'seatlayer-seating-charts' ), value: 'card' },
 							{ label: __( 'A button only', 'seatlayer-seating-charts' ), value: 'button' },
 						],
@@ -164,6 +166,7 @@
 						label: __( 'The button opens', 'seatlayer-seating-charts' ),
 						value: attributes.open,
 						options: [
+							{ label: __( 'As in Settings > SeatLayer', 'seatlayer-seating-charts' ), value: '' },
 							{ label: __( 'The seat map in a popup', 'seatlayer-seating-charts' ), value: 'popup' },
 							{ label: __( 'The event on your ticket site', 'seatlayer-seating-charts' ), value: 'page' },
 						],
@@ -179,7 +182,7 @@
 							setAttributes( { buttonText: value } );
 						},
 					} ),
-					! isMap ? null : el( RangeControl, {
+					! hasHeight ? null : el( RangeControl, {
 						label: __( 'Height (px)', 'seatlayer-seating-charts' ),
 						value: attributes.height,
 						min: 320,

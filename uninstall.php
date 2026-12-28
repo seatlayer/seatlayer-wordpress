@@ -26,9 +26,9 @@ $seatlayer_options = array(
 	'seatlayer_api_base',
 	'seatlayer_app_base',
 	'seatlayer_hosted_checkout',
-	'seatlayer_members',
+	'seatlayer_sign_in',
+	'seatlayer_open',
 	'seatlayer_member_roles',
-	'seatlayer_sign_in_page',
 	'seatlayer_emails_checked',
 );
 

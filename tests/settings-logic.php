@@ -95,6 +95,19 @@ $GLOBALS['errors']                     = array();
 ok( 'url: http elsewhere keeps stored',    SeatLayer_Settings::sanitize_base_url( 'http://api.example.test' ), 'https://api.example.test' );
 ok( 'url: http elsewhere says why',        $GLOBALS['errors'], array( 'seatlayer_insecure_api' ) );
 
+/* ---- where people sign in, and what a button opens ---- */
+ok( 'sign in: nowhere at first',           SeatLayer_Settings::members_on(), false );
+$GLOBALS['opts']['seatlayer_sign_in'] = 'wordpress';
+ok( 'sign in: the WordPress page',         SeatLayer_Settings::members_on(), true );
+ok( 'sign in: that page is kept',          SeatLayer_Settings::sanitize_sign_in( 'wordpress' ), 'wordpress' );
+ok( 'sign in: a page of the site is kept', SeatLayer_Settings::sanitize_sign_in( '42' ), '42' );
+ok( 'sign in: anything else is nowhere',   SeatLayer_Settings::sanitize_sign_in( 'https://evil.example' ), '' );
+ok( 'sign in: a list is nowhere',          SeatLayer_Settings::sanitize_sign_in( array( '42' ) ), '' );
+ok( 'button: a popup at first',            SeatLayer_Settings::button_opens(), 'popup' );
+$GLOBALS['opts']['seatlayer_open'] = 'page';
+ok( 'button: the ticket site',             SeatLayer_Settings::button_opens(), 'page' );
+ok( 'button: anything else is the popup',  SeatLayer_Settings::sanitize_open( 'x' ), 'popup' );
+
 /* ---- wp-config.php sets the key: it is used, and never copied to the database ---- */
 define( 'SEATLAYER_SECRET_KEY', 'sk_live_FROMTHECONFIGFILE' );
 ok( 'config key: used',                    SeatLayer_Settings::secret_key(), 'sk_live_FROMTHECONFIGFILE' );

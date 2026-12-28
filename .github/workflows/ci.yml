@@ -37,9 +37,11 @@ jobs:
         run: |
           node --check assets/js/frontend.js
           node --check assets/js/block.js
+          node --check assets/js/consent.js
 
       - name: Run focused logic checks
         run: |
           php tests/settings-logic.php
           php tests/members-logic.php
           node tests/frontend-options.js
+          node tests/consent.js

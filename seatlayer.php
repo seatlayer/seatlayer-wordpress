@@ -62,6 +62,7 @@ require_once SEATLAYER_PLUGIN_DIR . 'includes/class-seatlayer-members.php';
 require_once SEATLAYER_PLUGIN_DIR . 'includes/class-seatlayer-rest.php';
 require_once SEATLAYER_PLUGIN_DIR . 'includes/class-seatlayer-render.php';
 require_once SEATLAYER_PLUGIN_DIR . 'includes/class-seatlayer-block.php';
+require_once SEATLAYER_PLUGIN_DIR . 'includes/class-seatlayer-consent.php';
 
 /**
  * Boot the plugin.
@@ -72,6 +73,7 @@ function seatlayer_bootstrap(): void {
 	SeatLayer_REST::init();
 	SeatLayer_Render::init();
 	SeatLayer_Block::init();
+	SeatLayer_Consent::init();
 }
 add_action( 'plugins_loaded', 'seatlayer_bootstrap' );
 

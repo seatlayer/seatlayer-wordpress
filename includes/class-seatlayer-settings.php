@@ -34,9 +34,13 @@ class SeatLayer_Settings {
 	const DEFAULT_API   = 'https://api.seatlayer.io';
 	const DEFAULT_APP   = 'https://app.seatlayer.io';
 
-	const OPTION_MEMBERS = 'seatlayer_members';
+	/** Where people sign in: empty for nowhere, `wordpress`, or the ID of a page. */
+	const OPTION_SIGN_IN = 'seatlayer_sign_in';
+	const SIGN_IN_WP     = 'wordpress';
+
+	/** What a button opens: `popup` or `page`. */
+	const OPTION_OPEN    = 'seatlayer_open';
 	const OPTION_ROLES   = 'seatlayer_member_roles';
-	const OPTION_SIGN_IN = 'seatlayer_sign_in_page';
 	const OPTION_CHECKED = 'seatlayer_emails_checked';
 
 	/**
@@ -104,10 +108,24 @@ class SeatLayer_Settings {
 	}
 
 	/**
-	 * Whether signed-in visitors buy as themselves.
+	 * Where people sign in on this site: empty for nowhere, SIGN_IN_WP, or the ID of a page.
+	 */
+	private static function sign_in_place(): string {
+		return (string) get_option( self::OPTION_SIGN_IN, '' );
+	}
+
+	/**
+	 * Whether people sign in on this site, and then buy as themselves.
 	 */
 	public static function members_on(): bool {
-		return '1' === (string) get_option( self::OPTION_MEMBERS, '' );
+		return '' !== self::sign_in_place();
+	}
+
+	/**
+	 * What a button opens where the block or shortcode does not say: `popup` or `page`.
+	 */
+	public static function button_opens(): string {
+		return self::sanitize_open( get_option( self::OPTION_OPEN, 'popup' ) );
 	}
 
 	/**
@@ -133,7 +151,7 @@ class SeatLayer_Settings {
 	 * @param string $back Where to go afterwards.
 	 */
 	public static function sign_in_page( string $back ): string {
-		$page = (int) get_option( self::OPTION_SIGN_IN, 0 );
+		$page = (int) self::sign_in_place();
 		$url  = $page > 0 && 'publish' === get_post_status( $page ) ? get_permalink( $page ) : false;
 		return $url ? add_query_arg( 'redirect_to', rawurlencode( $back ), $url ) : wp_login_url( $back );
 	}
@@ -209,14 +227,19 @@ class SeatLayer_Settings {
 			)
 		);
 
-		foreach ( array( self::OPTION_MEMBERS, self::OPTION_CHECKED ) as $switch ) {
+		$texts = array(
+			self::OPTION_SIGN_IN => array( 'sanitize_sign_in', '' ),
+			self::OPTION_OPEN    => array( 'sanitize_open', 'popup' ),
+			self::OPTION_CHECKED => array( 'sanitize_switch', '' ),
+		);
+		foreach ( $texts as $option => list( $sanitizer, $default ) ) {
 			register_setting(
 				self::OPTION_GROUP,
-				$switch,
+				$option,
 				array(
 					'type'              => 'string',
-					'sanitize_callback' => array( __CLASS__, 'sanitize_switch' ),
-					'default'           => '',
+					'sanitize_callback' => array( __CLASS__, $sanitizer ),
+					'default'           => $default,
 					'show_in_rest'      => false,
 				)
 			);
@@ -233,16 +256,28 @@ class SeatLayer_Settings {
 			)
 		);
 
-		register_setting(
-			self::OPTION_GROUP,
-			self::OPTION_SIGN_IN,
-			array(
-				'type'              => 'integer',
-				'sanitize_callback' => 'absint',
-				'default'           => 0,
-				'show_in_rest'      => false,
-			)
-		);
+	}
+
+	/**
+	 * Keep only a place people can sign in.
+	 *
+	 * @param mixed $value Raw submitted value.
+	 */
+	public static function sanitize_sign_in( $value ): string {
+		if ( self::SIGN_IN_WP === $value ) {
+			return self::SIGN_IN_WP;
+		}
+		$page = is_scalar( $value ) ? (int) $value : 0;
+		return $page > 0 ? (string) $page : '';
+	}
+
+	/**
+	 * Keep only something a button can open.
+	 *
+	 * @param mixed $value Raw submitted value.
+	 */
+	public static function sanitize_open( $value ): string {
+		return 'page' === $value ? 'page' : 'popup';
 	}
 
 	/**
@@ -377,7 +412,7 @@ class SeatLayer_Settings {
 							<p class="description" style="max-width:44em;">
 								<?php
 								esc_html_e(
-									'Optional. It lists your events in the editor, so you can pick one instead of pasting an event key. Selling to your members, below, needs it. The buyer chart works without it.',
+									'Optional. It lists your events in the editor, so you can pick one instead of pasting an event key. You need it when people sign in on this site. The buyer chart works without it.',
 									'seatlayer-seating-charts'
 								);
 								?>
@@ -401,71 +436,17 @@ class SeatLayer_Settings {
 						</td>
 					</tr>
 
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Checkout', 'seatlayer-seating-charts' ); ?></th>
-						<td>
-							<p class="description" style="max-width:44em;">
-								<?php
-								esc_html_e(
-									'Some gateways collect payment entirely on this page, so the buyer never leaves. Card gateways that open their own page bring the buyer back to this exact page afterwards instead of finishing on SeatLayer. That return needs the one step below.',
-									'seatlayer-seating-charts'
-								);
-								?>
-							</p>
-
-							<p class="description" style="max-width:44em;">
-								<strong><?php esc_html_e( 'Do this, or the return is ignored:', 'seatlayer-seating-charts' ); ?></strong>
-								<?php
-								esc_html_e(
-									'In your SeatLayer dashboard, open Developer > Embed and add this site under Embed domains, exactly as shown:',
-									'seatlayer-seating-charts'
-								);
-								?>
-								<br />
-								<code><?php echo esc_html( self::site_origin() ); ?></code>
-								<br />
-								<?php
-								esc_html_e(
-									'Copy the whole line. The match is exact: no wildcards, and http and https count as different entries.',
-									'seatlayer-seating-charts'
-								);
-								?>
-							</p>
-
-							<p class="description" style="max-width:44em;">
-								<?php
-								esc_html_e(
-									'Skipping it costs you nothing but the return trip. SeatLayer ignores a return address it was not told about rather than refusing the payment, so the buyer still pays, the seats are still sold, and the tickets are still emailed. They just finish on SeatLayer\'s page instead of back here.',
-									'seatlayer-seating-charts'
-								);
-								?>
-							</p>
-						</td>
-					</tr>
-
-					<?php self::render_members_rows(); ?>
-
-					<tr>
-						<th scope="row">
-							<label for="seatlayer_api_base"><?php esc_html_e( 'API URL', 'seatlayer-seating-charts' ); ?></label>
-						</th>
-						<td>
-							<input
-								type="url"
-								id="seatlayer_api_base"
-								name="<?php echo esc_attr( self::OPTION_API ); ?>"
-								value="<?php echo esc_attr( self::api_base() ); ?>"
-								class="regular-text code"
-							/>
-							<p class="description">
-								<?php esc_html_e( 'Leave as-is unless SeatLayer told you otherwise.', 'seatlayer-seating-charts' ); ?>
-							</p>
-						</td>
-					</tr>
-
+					<?php
+					self::render_sign_in_row();
+					self::render_open_row();
+					self::render_addresses_row();
+					?>
 				</table>
 
-				<?php submit_button(); ?>
+				<?php
+				self::render_advanced();
+				submit_button();
+				?>
 			</form>
 
 			<?php self::render_check(); ?>
@@ -480,11 +461,11 @@ class SeatLayer_Settings {
 				);
 				?>
 			</p>
-			<p><code>[seatlayer_chart event="your-event-key" show="card" open="popup"]</code></p>
+			<p><code>[seatlayer_chart event="your-event-key" show="card"]</code></p>
 			<p class="description" style="max-width:60em;">
 				<?php
 				esc_html_e(
-					'A button in place of the map. show is card (the event with a button) or button (the button alone). open is popup (the seat map over your page) or page (the event on your ticket site, in a new tab). button_text changes the words on it.',
+					'A button in place of the map. show is card (the event with a button), button (the button alone) or look (the seat map to look at, with a button). open is popup or page (your ticket site), when this button should open something else than chosen above. button_text changes the words on it.',
 					'seatlayer-seating-charts'
 				);
 				?>
@@ -494,91 +475,150 @@ class SeatLayer_Settings {
 	}
 
 	/**
-	 * The settings for selling to signed-in members.
+	 * Where people sign in.
 	 */
-	private static function render_members_rows(): void {
-		$roles = self::member_roles();
+	private static function render_sign_in_row(): void {
+		$place = self::sign_in_place();
+		$pages = get_pages();
 		?>
 		<tr>
-			<th scope="row"><?php esc_html_e( 'Members', 'seatlayer-seating-charts' ); ?></th>
+			<th scope="row">
+				<label for="<?php echo esc_attr( self::OPTION_SIGN_IN ); ?>"><?php esc_html_e( 'Where do people sign in?', 'seatlayer-seating-charts' ); ?></label>
+			</th>
 			<td>
-				<label>
-					<input type="checkbox" name="<?php echo esc_attr( self::OPTION_MEMBERS ); ?>" value="1" <?php checked( self::members_on() ); ?> />
-					<?php esc_html_e( 'People who are signed in on this site buy as themselves', 'seatlayer-seating-charts' ); ?>
-				</label>
+				<select id="<?php echo esc_attr( self::OPTION_SIGN_IN ); ?>" name="<?php echo esc_attr( self::OPTION_SIGN_IN ); ?>">
+					<option value="" <?php selected( $place, '' ); ?>><?php esc_html_e( 'Nowhere. Everyone buys as a guest', 'seatlayer-seating-charts' ); ?></option>
+					<option value="<?php echo esc_attr( self::SIGN_IN_WP ); ?>" <?php selected( $place, self::SIGN_IN_WP ); ?>><?php esc_html_e( 'The WordPress sign-in page', 'seatlayer-seating-charts' ); ?></option>
+					<optgroup label="<?php esc_attr_e( 'One of your pages', 'seatlayer-seating-charts' ); ?>">
+						<?php foreach ( $pages ? $pages : array() as $page ) : ?>
+							<option value="<?php echo esc_attr( (string) $page->ID ); ?>" <?php selected( $place, (string) $page->ID ); ?>><?php echo esc_html( get_the_title( $page ) ); ?></option>
+						<?php endforeach; ?>
+					</optgroup>
+				</select>
 				<p class="description" style="max-width:44em;">
 					<?php
 					esc_html_e(
-						'Their name and email are filled in, each order has their member ID, and they can buy events that are for members only. Everyone else still buys as a guest. It needs a secret key that can Sign customers in, and this site under Embed domains, as described under Checkout.',
+						'Choose the page where your members sign in or register, such as the My account page of WooCommerce or the login page of your membership plugin. Whoever is signed in buys as themselves: name and email are filled in, and the order has their member ID. For an event that is for members only, everyone can look at the seat map and choose seats. Continue then asks them to sign in, and brings them back to the same seats.',
 						'seatlayer-seating-charts'
 					);
 					?>
 				</p>
 			</td>
 		</tr>
+		<?php
+	}
 
+	/**
+	 * What a button opens.
+	 */
+	private static function render_open_row(): void {
+		$choices = array(
+			'popup' => __( 'The seat map in a popup, on this site', 'seatlayer-seating-charts' ),
+			'page'  => __( 'The event on your ticket site', 'seatlayer-seating-charts' ),
+		);
+		?>
 		<tr>
-			<th scope="row"><?php esc_html_e( 'Who is a member', 'seatlayer-seating-charts' ); ?></th>
+			<th scope="row"><?php esc_html_e( 'What does Book now open?', 'seatlayer-seating-charts' ); ?></th>
 			<td>
 				<fieldset>
-					<legend class="screen-reader-text"><?php esc_html_e( 'Who is a member', 'seatlayer-seating-charts' ); ?></legend>
-					<?php foreach ( wp_roles()->get_names() as $role => $name ) : ?>
-						<label style="display:inline-block;margin:0 16px 6px 0;">
-							<input type="checkbox" name="<?php echo esc_attr( self::OPTION_ROLES ); ?>[]" value="<?php echo esc_attr( $role ); ?>" <?php checked( in_array( (string) $role, $roles, true ) ); ?> />
-							<?php echo esc_html( translate_user_role( $name ) ); ?>
+					<legend class="screen-reader-text"><?php esc_html_e( 'What does Book now open?', 'seatlayer-seating-charts' ); ?></legend>
+					<?php foreach ( $choices as $value => $name ) : ?>
+						<label style="display:block;margin-bottom:6px;">
+							<input type="radio" name="<?php echo esc_attr( self::OPTION_OPEN ); ?>" value="<?php echo esc_attr( $value ); ?>" <?php checked( self::button_opens(), $value ); ?> />
+							<?php echo esc_html( $name ); ?>
 						</label>
 					<?php endforeach; ?>
 				</fieldset>
 				<p class="description" style="max-width:44em;">
-					<?php esc_html_e( 'Choose the roles your membership plugin gives to members. With none chosen, everyone who is signed in is a member.', 'seatlayer-seating-charts' ); ?>
+					<?php esc_html_e( 'For every Book now button. You can choose differently for one block.', 'seatlayer-seating-charts' ); ?>
 				</p>
 			</td>
 		</tr>
+		<?php
+	}
 
+	/**
+	 * The addresses of this site that SeatLayer has to know.
+	 */
+	private static function render_addresses_row(): void {
+		?>
 		<tr>
-			<th scope="row">
-				<label for="<?php echo esc_attr( self::OPTION_SIGN_IN ); ?>"><?php esc_html_e( 'Sign-in page', 'seatlayer-seating-charts' ); ?></label>
-			</th>
+			<th scope="row"><?php esc_html_e( 'Save these in SeatLayer', 'seatlayer-seating-charts' ); ?></th>
 			<td>
-				<?php
-				wp_dropdown_pages(
-					array(
-						'name'              => esc_attr( self::OPTION_SIGN_IN ),
-						'id'                => esc_attr( self::OPTION_SIGN_IN ),
-						'selected'          => (int) get_option( self::OPTION_SIGN_IN, 0 ),
-						'show_option_none'  => esc_html__( 'The WordPress sign-in page', 'seatlayer-seating-charts' ),
-						'option_none_value' => '0',
-					)
-				);
-				?>
-				<p class="description" style="max-width:44em;">
-					<?php esc_html_e( 'Where people sign in or register, such as the My account page of WooCommerce or the login page of your membership plugin. Afterwards they come back to the event.', 'seatlayer-seating-charts' ); ?>
+				<p>
+					<code><?php echo esc_html( self::site_origin() ); ?></code><br />
+					<?php esc_html_e( 'In Developer > Embed, under Embed domains, exactly as shown. Buyers who pay on a gateway\'s own page then come back here.', 'seatlayer-seating-charts' ); ?>
 				</p>
+				<?php if ( self::members_on() ) : ?>
+					<p>
+						<code><?php echo esc_html( SeatLayer_Members::sign_in_url() ); ?></code><br />
+						<?php esc_html_e( 'In Settings > Customer accounts, under Member login. Your ticket site then sends members here to sign in, and back to the event.', 'seatlayer-seating-charts' ); ?>
+					</p>
+				<?php endif; ?>
 			</td>
 		</tr>
+		<?php
+	}
 
-		<tr>
-			<th scope="row"><?php esc_html_e( 'Email addresses', 'seatlayer-seating-charts' ); ?></th>
-			<td>
-				<label>
-					<input type="checkbox" name="<?php echo esc_attr( self::OPTION_CHECKED ); ?>" value="1" <?php checked( self::emails_are_checked() ); ?> />
-					<?php esc_html_e( 'This site already checks that an email address belongs to the person', 'seatlayer-seating-charts' ); ?>
-				</label>
-				<p class="description" style="max-width:44em;">
-					<?php esc_html_e( 'Leave this off unless nobody can use an account before opening a link sent to its email address. While it is off, each member opens such a link once, before they first buy as a member. Setting a password by email counts.', 'seatlayer-seating-charts' ); ?>
-				</p>
-			</td>
-		</tr>
+	/**
+	 * The settings most sites never open.
+	 */
+	private static function render_advanced(): void {
+		$roles = self::member_roles();
+		?>
+		<details>
+			<summary style="cursor:pointer;"><?php esc_html_e( 'More settings', 'seatlayer-seating-charts' ); ?></summary>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Who is a member', 'seatlayer-seating-charts' ); ?></th>
+					<td>
+						<fieldset>
+							<legend class="screen-reader-text"><?php esc_html_e( 'Who is a member', 'seatlayer-seating-charts' ); ?></legend>
+							<?php foreach ( wp_roles()->get_names() as $role => $name ) : ?>
+								<label style="display:inline-block;margin:0 16px 6px 0;">
+									<input type="checkbox" name="<?php echo esc_attr( self::OPTION_ROLES ); ?>[]" value="<?php echo esc_attr( $role ); ?>" <?php checked( in_array( (string) $role, $roles, true ) ); ?> />
+									<?php echo esc_html( translate_user_role( $name ) ); ?>
+								</label>
+							<?php endforeach; ?>
+						</fieldset>
+						<p class="description" style="max-width:44em;">
+							<?php esc_html_e( 'Choose the roles your membership plugin gives to members. Only they can buy events for members only, and only their orders have a member ID. With none chosen, everyone who is signed in is a member.', 'seatlayer-seating-charts' ); ?>
+						</p>
+					</td>
+				</tr>
 
-		<tr>
-			<th scope="row"><?php esc_html_e( 'Member login page', 'seatlayer-seating-charts' ); ?></th>
-			<td>
-				<code><?php echo esc_html( SeatLayer_Members::sign_in_url() ); ?></code>
-				<p class="description" style="max-width:44em;">
-					<?php esc_html_e( 'In your SeatLayer dashboard, open Settings > Customer accounts and save this address under Member login. An event for members only then sends people here to sign in, and back to the event.', 'seatlayer-seating-charts' ); ?>
-				</p>
-			</td>
-		</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Email addresses', 'seatlayer-seating-charts' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( self::OPTION_CHECKED ); ?>" value="1" <?php checked( self::emails_are_checked() ); ?> />
+							<?php esc_html_e( 'Nobody can use an account here before opening a link sent to its email address', 'seatlayer-seating-charts' ); ?>
+						</label>
+						<p class="description" style="max-width:44em;">
+							<?php esc_html_e( 'On your ticket site, signing in also opens the tickets bought with that email address. So while this is off, members open such a link once before they are signed in there, and Book now takes them there as a guest until then. The seat map on this site never asks for it.', 'seatlayer-seating-charts' ); ?>
+						</p>
+					</td>
+				</tr>
+
+				<tr>
+					<th scope="row">
+						<label for="seatlayer_api_base"><?php esc_html_e( 'API URL', 'seatlayer-seating-charts' ); ?></label>
+					</th>
+					<td>
+						<input
+							type="url"
+							id="seatlayer_api_base"
+							name="<?php echo esc_attr( self::OPTION_API ); ?>"
+							value="<?php echo esc_attr( self::api_base() ); ?>"
+							class="regular-text code"
+						/>
+						<p class="description">
+							<?php esc_html_e( 'Leave as-is unless SeatLayer told you otherwise.', 'seatlayer-seating-charts' ); ?>
+						</p>
+					</td>
+				</tr>
+			</table>
+		</details>
 		<?php
 	}
 
