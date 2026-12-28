@@ -69,11 +69,11 @@ duplicating ticket inventory in your WordPress database.
 
 = A Book now button, a popup, or your ticket site =
 
-Show the seat map on the page, or an event card or a button in its place. Or show
-the seat map to look at, with live seats and prices, and a button under it. The
-button opens the seat map in a popup over your page, or the event on your
-SeatLayer ticket site. You choose once in the settings, and can choose
-differently for one block.
+Show an event card or a button on your page, one for each event if you like. It
+opens the seat map in a popup over your page, or the event on your SeatLayer
+ticket site. You choose once in the settings, and can choose differently for one
+block. The seat map can also be on the page itself, or be there just to look at,
+with live seats, prices and a Book now button.
 
 = Sell to the members of your WordPress site =
 
@@ -83,8 +83,8 @@ themselves: name and email are filled in, and the order has their member ID.
 Everyone else still buys as a guest.
 
 For an event that is for members only, everyone can look at the seat map and
-choose seats. They sign in when they go to hold them, and come back to the same
-seats.
+choose seats. Until they are signed in, the button says Book now and asks for the
+sign-in. They come back to the same seats.
 
 = Gutenberg block and seating chart shortcode =
 
@@ -231,8 +231,8 @@ line items or orders.
 
 Yes. Turn on **Members only** for the event in SeatLayer, and choose in the
 plugin's settings where people sign in. Everyone can look at the seat map and
-choose seats. When they go to hold them, they sign in on your site and come back to
-the same seats. It works with any plugin that signs people in as WordPress users.
+choose seats. Until they are signed in, the button says Book now and asks for the
+sign-in on your site. They come back to the same seats. It works with any plugin that signs people in as WordPress users.
 
 = Why does a member get an email to confirm their address? =
 
@@ -355,9 +355,9 @@ through this plugin or your WordPress database.
 == Changelog ==
 
 = 0.3.0 =
-* New: show an event card or a Book now button in place of the seat map, or the seat map to look at with a button under it. It opens the seat map in a popup, or the event on your ticket site.
+* New: show an event card or a Book now button in place of the seat map, or the seat map to look at with a Book now button. It opens the seat map in a popup, or the event on your ticket site.
 * New: people who are signed in on your site can buy as themselves, with their member ID on the order. Choose where they sign in under Settings > SeatLayer.
-* New: events for members only sell on your WordPress page. Everyone can choose seats. Visitors sign in on your site when they go to hold them, and come back to the same seats.
+* New: events for members only sell on your WordPress page. Everyone can choose seats. Visitors sign in on your site when they press Book now, and come back to the same seats.
 * New: your ticket site follows the cookie choice made on your WordPress site, with a consent plugin that works with the WP Consent API.
 * The secret key can be set in wp-config.php as SEATLAYER_SECRET_KEY.
 * Update the pinned buyer SDK CDN release from 1.7.8 to the verified 1.9.0.

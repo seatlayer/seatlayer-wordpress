@@ -207,8 +207,11 @@ class SeatLayer_Render {
 		}
 
 		if ( 'look' === $config['show'] ) {
-			return self::look_markup( $config )
-				. '<div style="margin-top:16px">' . self::button_markup( array( 'show' => 'button' ) + $config ) . '</div>';
+			// The map's own button opens a page. A popup also has to come back from a payment, which only a button of its own can.
+			return 'page' === $config['open']
+				? self::look_markup( $config )
+				: self::look_markup( $config )
+					. '<div style="margin-top:16px">' . self::button_markup( array( 'show' => 'button' ) + $config ) . '</div>';
 		}
 		if ( 'map' !== $config['show'] ) {
 			return self::button_markup( $config );
@@ -237,23 +240,36 @@ class SeatLayer_Render {
 	}
 
 	/**
-	 * The seat map to look at: live seats and prices, and nothing to choose or pay.
+	 * The seat map to look at: live seats and prices, and nothing to choose or pay. Its Book now, when that opens the
+	 * event's page, is in the map's own panel.
 	 *
 	 * @param array<string,mixed> $config Normalized attributes.
 	 */
 	private static function look_markup( array $config ): string {
 		wp_enqueue_script( self::HANDLE_BUTTON );
 
-		return sprintf(
-			'<div class="seatlayer-event"%s></div>',
-			self::attributes(
-				array(
-					'data-seatlayer-event' => $config['event'],
-					'data-view-only'       => 'true',
-					'data-height'          => (string) $config['height'],
-				) + self::shared_attributes( $config )
-			)
-		);
+		$attributes = array(
+			'data-seatlayer-event' => $config['event'],
+			'data-view-only'       => 'true',
+			'data-height'          => (string) $config['height'],
+		) + self::shared_attributes( $config );
+		if ( 'page' === $config['open'] ) {
+			$attributes['data-buy-url'] = self::event_page( $config['event'] );
+			if ( '' !== $config['buttonText'] ) {
+				$attributes['data-button-text'] = $config['buttonText'];
+			}
+		}
+
+		return sprintf( '<div class="seatlayer-event"%s></div>', self::attributes( $attributes ) );
+	}
+
+	/**
+	 * The event on the ticket site. With members on, the link signs them in there.
+	 *
+	 * @param string $event Event key.
+	 */
+	private static function event_page( string $event ): string {
+		return SeatLayer_Settings::members_on() ? SeatLayer_Members::event_url( $event ) : SeatLayer_Settings::event_page( $event );
 	}
 
 	/**
@@ -298,7 +314,7 @@ class SeatLayer_Render {
 		wp_enqueue_script( self::HANDLE_BUTTON );
 
 		$members    = SeatLayer_Settings::members_on();
-		$page       = $members ? SeatLayer_Members::event_url( $config['event'] ) : SeatLayer_Settings::event_page( $config['event'] );
+		$page       = self::event_page( $config['event'] );
 		$attributes = array(
 			'data-seatlayer-event' => $config['event'],
 			'data-layout'          => $config['show'],

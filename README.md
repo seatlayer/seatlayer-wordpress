@@ -77,7 +77,7 @@ For an event card or a button in place of the seat map:
 
 | Attribute | Values | What it does |
 | --- | --- | --- |
-| `show` | `map` (default), `look`, `card`, `button` | The seat map on the page, the seat map to look at with a button under it, the event with a button, or the button alone |
+| `show` | `map` (default), `look`, `card`, `button` | The seat map on the page, the seat map to look at with a button, the event with a button, or the button alone |
 | `open` | `popup`, `page` | The button opens the seat map in a popup, or the event on your ticket site. What the settings say when left out |
 | `button_text` | Any words | The words on the button. `Book now` in the event's language when left out |
 
@@ -139,8 +139,8 @@ signed in buys as themselves: name and email are filled in, and the order has
 their member ID. Everyone else still buys as a guest.
 
 For an event that is for members only, everyone can look at the seat map and
-choose seats. They sign in when they go to hold them, and come back to the same
-seats.
+choose seats. Until they are signed in, the button says Book now and asks for the
+sign-in. They come back to the same seats.
 
 1. In SeatLayer, make a Custom key with **Read events** and **Sign customers in**,
    and add your site under **Embed domains**.
