@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Renders the buyer chart, for both the `[seatlayer_chart]` shortcode and the
+ * Renders the buyer chart, or a button that opens it, for both the `[seatlayer_chart]` shortcode and the
  * block (the block's server-side render calls straight through to `markup()`, so
  * the two can never drift).
  *
@@ -25,6 +25,7 @@ class SeatLayer_Render {
 
 	const HANDLE_SDK      = 'seatlayer-sdk';
 	const HANDLE_FRONTEND = 'seatlayer-frontend';
+	const HANDLE_BUTTON   = 'seatlayer-event-button';
 
 	/** Bounds for the container height attribute, in CSS pixels. */
 	const MIN_HEIGHT = 320;
@@ -52,7 +53,7 @@ class SeatLayer_Render {
 	public static function register_assets(): void {
 		/*
 		 * `null` version, deliberately: the version is already IN the CDN path
-		 * (`seatlayer-js@1.7.8/`), and appending `?ver=` to a third-party URL we do
+		 * (`seatlayer-js@1.9.0/`), and appending `?ver=` to a third-party URL we do
 		 * not control only risks splitting its cache for no benefit. Plugin Check
 		 * flags a missing version as a warning; this is the case it warns about
 		 * not applying to.
@@ -65,6 +66,19 @@ class SeatLayer_Render {
 			array( self::HANDLE_SDK ),
 			SEATLAYER_VERSION,
 			true
+		);
+
+		// SeatLayer's event card and button. Its address names a major version, so it
+		// gets fixes without a plugin release, and it loads the seat map on the first click.
+		wp_register_script( // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
+			self::HANDLE_BUTTON,
+			SeatLayer_Settings::app_base() . '/sl-event-widget@0.js',
+			array(),
+			null,
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
 		);
 
 		wp_register_style(
@@ -151,6 +165,9 @@ class SeatLayer_Render {
 			'maxSelection'   => $max_selection,
 			'locale'         => isset( $atts['locale'] ) ? sanitize_text_field( (string) $atts['locale'] ) : '',
 			'currency'       => isset( $atts['currency'] ) ? strtoupper( sanitize_text_field( (string) $atts['currency'] ) ) : '',
+			'show'           => isset( $atts['show'] ) && in_array( $atts['show'], array( 'card', 'button' ), true ) ? $atts['show'] : 'map',
+			'open'           => isset( $atts['open'] ) && 'page' === $atts['open'] ? 'page' : 'popup',
+			'buttonText'     => isset( $atts['button_text'] ) ? sanitize_text_field( (string) $atts['button_text'] ) : '',
 			/*
 			 * Buyer-facing strings are translated HERE and travel with the config,
 			 * rather than being hardcoded in frontend.js. That keeps every string
@@ -189,6 +206,16 @@ class SeatLayer_Render {
 			return '';
 		}
 
+		if ( 'map' !== $config['show'] ) {
+			return self::button_markup( $config );
+		}
+		unset( $config['show'], $config['open'], $config['buttonText'] );
+
+		if ( SeatLayer_Settings::members_on() ) {
+			$config['passUrl']   = SeatLayer_Members::pass_url();
+			$config['signInUrl'] = SeatLayer_Members::sign_in_url();
+		}
+
 		self::enqueue();
 
 		// The HEX flags write quotes, ampersands and angle brackets as \u escapes, so
@@ -206,6 +233,57 @@ class SeatLayer_Render {
 	}
 
 	/**
+	 * The event card or the button alone, drawn by SeatLayer's own script.
+	 *
+	 * The link inside works without JavaScript too. Nothing here depends on who is
+	 * looking at the page, so it can be cached.
+	 *
+	 * @param array<string,mixed> $config Normalized attributes.
+	 */
+	private static function button_markup( array $config ): string {
+		wp_enqueue_script( self::HANDLE_BUTTON );
+
+		$members    = SeatLayer_Settings::members_on();
+		$page       = $members ? SeatLayer_Members::event_url( $config['event'] ) : SeatLayer_Settings::event_page( $config['event'] );
+		$attributes = array(
+			'data-seatlayer-event' => $config['event'],
+			'data-layout'          => $config['show'],
+			'data-checkout'        => 'hosted',
+			'data-return-url'      => 'page',
+			'data-fallback-url'    => $page,
+		);
+		if ( 'page' === $config['open'] ) {
+			$attributes['data-mode'] = 'link';
+		}
+		if ( '' !== $config['buttonText'] ) {
+			$attributes['data-button-text'] = $config['buttonText'];
+		}
+		if ( '' !== $config['locale'] ) {
+			$attributes['data-locale'] = $config['locale'];
+		}
+		if ( SeatLayer_Settings::DEFAULT_API !== SeatLayer_Settings::api_base() ) {
+			$attributes['data-api'] = SeatLayer_Settings::api_base();
+		}
+		if ( $members ) {
+			$back                                = is_singular() ? get_permalink( get_queried_object_id() ) : false;
+			$attributes['data-customer-pass-url'] = SeatLayer_Members::pass_url();
+			$attributes['data-login-url']         = SeatLayer_Members::sign_in_url( $back ? $back : '' );
+		}
+
+		$html = '';
+		foreach ( $attributes as $name => $value ) {
+			$html .= sprintf( ' %s="%s"', $name, esc_attr( $value ) );
+		}
+
+		return sprintf(
+			'<div class="seatlayer-event"%1$s><a href="%2$s">%3$s</a></div>',
+			$html,
+			esc_url( $page ),
+			esc_html( '' === $config['buttonText'] ? __( 'Book now', 'seatlayer-seating-charts' ) : $config['buttonText'] )
+		);
+	}
+
+	/**
 	 * `[seatlayer_chart event="…"]`
 	 *
 	 * @param array<string,mixed>|string $atts Shortcode attributes.
@@ -218,6 +296,9 @@ class SeatLayer_Render {
 				'max_selection' => 10,
 				'locale'        => '',
 				'currency'      => '',
+				'show'          => 'map',
+				'open'          => 'popup',
+				'button_text'   => '',
 			),
 			is_array( $atts ) ? $atts : array(),
 			'seatlayer_chart'

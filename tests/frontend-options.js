@@ -42,15 +42,16 @@ function makeNode( config ) {
  * Run frontend.js once with one chart node on the page, and return the options
  * the SDK was constructed with (or null if it never was).
  */
-function run( config, { withSdk = true, tagApi = 'https://api.seatlayer.io', currentScript = true } = {} ) {
+function run( config, { withSdk = true, tagApi = 'https://api.seatlayer.io', currentScript = true, fetch } = {} ) {
 	const node = makeNode( config );
 	const scriptTag = { getAttribute: ( n ) => ( n === 'data-seatlayer-api' ? tagApi : null ) };
 	let captured = null;
 
+	const went = [];
 	const win = {
 		location: {
 			href: 'https://shop.example.com/tickets/?utm_source=news#seats',
-			assign: () => {},
+			assign: ( url ) => went.push( url ),
 		},
 	};
 	if ( withSdk ) {
@@ -72,11 +73,11 @@ function run( config, { withSdk = true, tagApi = 'https://api.seatlayer.io', cur
 		createElement: () => ( { className: '', textContent: '' } ),
 	};
 
-	// frontend.js reads `window` and `document` as free variables.
-	const fn = new Function( 'window', 'document', fs.readFileSync( SRC, 'utf8' ) );
-	fn( win, doc );
+	// frontend.js reads `window`, `document` and `fetch` as free variables.
+	const fn = new Function( 'window', 'document', 'fetch', fs.readFileSync( SRC, 'utf8' ) );
+	fn( win, doc, fetch );
 
-	return { options: captured, node, href: win.location.href };
+	return { options: captured, node, href: win.location.href, went };
 }
 
 const BASE = {
@@ -116,7 +117,8 @@ const BASE = {
 {
 	const source = fs.readFileSync( SRC, 'utf8' );
 	ok( 'frontend.js has no "?hold=" URL', /[?&]hold=/.test( source ), false );
-	ok( 'frontend.js never navigates', /location\.(assign|replace)\s*\(|location\.href\s*=[^=]/.test( source ), false );
+	const navigations = source.match( /location\.(assign|replace)\s*\([^)]*|location\.href\s*=[^=]/g ) || [];
+	ok( 'frontend.js navigates only to sign in', navigations.join(), 'location.assign( config.signInUrl + \'&back=\' + encodeURIComponent( window.location.href ' );
 }
 
 /* ---- passthrough options still land ---- */
@@ -156,5 +158,46 @@ const BASE = {
 	ok( 'SDK missing: container NOT marked mounted', node.dataset.seatlayerMounted, undefined );
 }
 
-console.log( fail === 0 ? '\nALL PASS' : `\n${ fail } FAILURE(S)` );
-process.exit( fail === 0 ? 0 : 1 );
+/* ---- members: off unless the site turned it on ---- */
+{
+	const { options } = run( { ...BASE } );
+	ok( 'members off: no customerPass', options.customerPass, undefined );
+	ok( 'members off: no onMemberLogin', options.onMemberLogin, undefined );
+}
+
+/* ---- members: the page asks its own site who is signed in ---- */
+async function members() {
+	const site = {
+		...BASE,
+		passUrl: 'https://shop.example.com/?seatlayer=pass',
+		signInUrl: 'https://shop.example.com/?seatlayer=sign-in',
+	};
+	const asked = [];
+	const answer = ( status, body ) => ( {
+		fetch: ( url, init ) => {
+			asked.push( { url, ...init } );
+			return Promise.resolve( { status, ok: status >= 200 && status < 300, json: () => Promise.resolve( body ) } );
+		},
+	} );
+
+	const member = { pass: 'cps_1', member: true, email: 'a@example.com', name: 'A' };
+	const got = await run( site, answer( 200, member ) ).options.customerPass();
+	ok( 'member: the pass reaches the picker', JSON.stringify( got ), JSON.stringify( member ) );
+	ok( 'member: asked with a POST, which no cache answers', asked[ 0 ].method, 'POST' );
+	ok( 'member: asked at this site', asked[ 0 ].url, site.passUrl );
+	ok( 'nobody signed in: null, a guest', await run( site, answer( 401 ) ).options.customerPass(), null );
+	ok(
+		'pass page down: the picker is told, and goes on as for a guest',
+		await run( site, answer( 503 ) ).options.customerPass().catch( ( e ) => e.message ),
+		'seatlayer_pass_503'
+	);
+
+	const { options, went, href } = run( site );
+	options.onMemberLogin();
+	ok( 'Sign in: comes back to this exact page', went.join(), site.signInUrl + '&back=' + encodeURIComponent( href ) );
+}
+
+members().then( () => {
+	console.log( fail === 0 ? '\nALL PASS' : `\n${ fail } FAILURE(S)` );
+	process.exit( fail === 0 ? 0 : 1 );
+} );

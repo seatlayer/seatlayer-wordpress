@@ -3,7 +3,7 @@
  * Plugin Name:       SeatLayer – Seating Chart, Seat Map & Reserved Seating Tickets
  * Plugin URI:        https://seatlayer.io/integrations/wordpress
  * Description:       Sell reserved event tickets with interactive seat maps, 3D seat views and live availability. Add charts to WordPress by block or shortcode.
- * Version:           0.2.9
+ * Version:           0.3.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            SeatLayer
@@ -24,8 +24,8 @@
  *
  * 1. **A Tier-1 embed needs almost no server-side API.** The buyer widget is
  *    keyless — the event key IS the credential — and hosted checkout is a public
- *    endpoint. The only authenticated call in the whole plugin is listing events
- *    to populate a dropdown in the block editor.
+ *    endpoint. The authenticated calls in the whole plugin are listing events for
+ *    a dropdown in the block editor and three small ones that say who is signed in.
  * 2. **WordPress has its own HTTP layer.** `wp_remote_get()` honours site proxy
  *    configuration, timeouts, and the `http_request_args` filters administrators
  *    and hosts rely on. The SDK uses cURL directly, which bypasses all of that.
@@ -45,7 +45,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SEATLAYER_VERSION', '0.2.9' );
+define( 'SEATLAYER_VERSION', '0.3.0' );
 define( 'SEATLAYER_PLUGIN_FILE', __FILE__ );
 define( 'SEATLAYER_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SEATLAYER_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -54,10 +54,11 @@ define( 'SEATLAYER_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
  * Exact buyer SDK release verified with this plugin. Update the version and
  * its documented CDN URL together when preparing a plugin release.
  */
-define( 'SEATLAYER_SDK_VERSION', '1.7.8' );
+define( 'SEATLAYER_SDK_VERSION', '1.9.0' );
 
 require_once SEATLAYER_PLUGIN_DIR . 'includes/class-seatlayer-settings.php';
 require_once SEATLAYER_PLUGIN_DIR . 'includes/class-seatlayer-api.php';
+require_once SEATLAYER_PLUGIN_DIR . 'includes/class-seatlayer-members.php';
 require_once SEATLAYER_PLUGIN_DIR . 'includes/class-seatlayer-rest.php';
 require_once SEATLAYER_PLUGIN_DIR . 'includes/class-seatlayer-render.php';
 require_once SEATLAYER_PLUGIN_DIR . 'includes/class-seatlayer-block.php';
@@ -67,6 +68,7 @@ require_once SEATLAYER_PLUGIN_DIR . 'includes/class-seatlayer-block.php';
  */
 function seatlayer_bootstrap(): void {
 	SeatLayer_Settings::init();
+	SeatLayer_Members::init();
 	SeatLayer_REST::init();
 	SeatLayer_Render::init();
 	SeatLayer_Block::init();

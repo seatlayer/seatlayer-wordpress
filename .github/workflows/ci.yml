@@ -41,4 +41,5 @@ jobs:
       - name: Run focused logic checks
         run: |
           php tests/settings-logic.php
+          php tests/members-logic.php
           node tests/frontend-options.js

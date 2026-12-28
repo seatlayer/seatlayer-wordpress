@@ -14,16 +14,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Plugin settings.
  *
- * Only ONE setting is a secret, and it is optional: a SeatLayer secret key used
- * exclusively to list the site's events in the block editor. The buyer widget
- * itself is keyless (the event key is the credential), so a site that is happy
- * typing event keys by hand never needs to store a credential here at all.
+ * Only ONE setting is a secret, and it is optional: a SeatLayer secret key that
+ * lists the site's events in the block editor and, once the site sells to its
+ * members, says who is signed in. The buyer widget itself is keyless (the event
+ * key is the credential), so a site that sells to guests and is happy typing
+ * event keys by hand never needs to store a credential here at all.
  *
- * The key is stored in wp_options, which is the only durable store a plugin has.
- * That is worth being honest about rather than implying more protection than
- * exists: anyone who can read the database or has admin access can read it. It is
- * therefore never sent to the browser, never rendered back into the settings
- * field, and the screen says plainly what the key can do.
+ * The key is stored in wp_options, unless wp-config.php defines
+ * SEATLAYER_SECRET_KEY. That is worth being honest about rather than implying more
+ * protection than exists: anyone who can read the database or has admin access can
+ * read it. It is therefore never sent to the browser, never rendered back into the
+ * settings field, and the screen says plainly what the key can do.
  */
 class SeatLayer_Settings {
 
@@ -31,6 +32,12 @@ class SeatLayer_Settings {
 	const OPTION_KEY    = 'seatlayer_secret_key';
 	const OPTION_API    = 'seatlayer_api_base';
 	const DEFAULT_API   = 'https://api.seatlayer.io';
+	const DEFAULT_APP   = 'https://app.seatlayer.io';
+
+	const OPTION_MEMBERS = 'seatlayer_members';
+	const OPTION_ROLES   = 'seatlayer_member_roles';
+	const OPTION_SIGN_IN = 'seatlayer_sign_in_page';
+	const OPTION_CHECKED = 'seatlayer_emails_checked';
 
 	/**
 	 * Register hooks.
@@ -41,9 +48,26 @@ class SeatLayer_Settings {
 	}
 
 	/**
-	 * The stored secret key, or an empty string.
+	 * Whether wp-config.php sets the secret key, in place of the settings screen.
+	 */
+	public static function key_in_config(): bool {
+		return defined( 'SEATLAYER_SECRET_KEY' ) && is_string( SEATLAYER_SECRET_KEY ) && '' !== trim( SEATLAYER_SECRET_KEY );
+	}
+
+	/**
+	 * The secret key, or an empty string.
 	 */
 	public static function secret_key(): string {
+		if ( self::key_in_config() ) {
+			return trim( SEATLAYER_SECRET_KEY );
+		}
+		return self::saved_key();
+	}
+
+	/**
+	 * The key saved on the settings screen, or an empty string.
+	 */
+	private static function saved_key(): string {
 		$value = get_option( self::OPTION_KEY, '' );
 		return is_string( $value ) ? trim( $value ) : '';
 	}
@@ -55,6 +79,63 @@ class SeatLayer_Settings {
 		$value = get_option( self::OPTION_API, self::DEFAULT_API );
 		$value = is_string( $value ) && '' !== trim( $value ) ? trim( $value ) : self::DEFAULT_API;
 		return untrailingslashit( $value );
+	}
+
+	/**
+	 * Where SeatLayer's own event pages and the button script are.
+	 */
+	public static function app_base(): string {
+		/**
+		 * Filters the address of SeatLayer's event pages. Only a SeatLayer test
+		 * environment, with its own API URL, needs another one.
+		 *
+		 * @param string $app_base Address with no path.
+		 */
+		return untrailingslashit( (string) apply_filters( 'seatlayer_app_base', self::DEFAULT_APP ) );
+	}
+
+	/**
+	 * An event's own page. It opens on the organizer's ticket site when they have one.
+	 *
+	 * @param string $event Event key.
+	 */
+	public static function event_page( string $event ): string {
+		return self::app_base() . '/e/' . rawurlencode( $event ) . '?via=embed';
+	}
+
+	/**
+	 * Whether signed-in visitors buy as themselves.
+	 */
+	public static function members_on(): bool {
+		return '1' === (string) get_option( self::OPTION_MEMBERS, '' );
+	}
+
+	/**
+	 * The roles that count as a member. None means everyone who is signed in.
+	 *
+	 * @return string[]
+	 */
+	public static function member_roles(): array {
+		$roles = get_option( self::OPTION_ROLES, array() );
+		return is_array( $roles ) ? array_values( array_filter( $roles, 'is_string' ) ) : array();
+	}
+
+	/**
+	 * Whether this site checks every email address itself.
+	 */
+	public static function emails_are_checked(): bool {
+		return '1' === (string) get_option( self::OPTION_CHECKED, '' );
+	}
+
+	/**
+	 * This site's sign-in page.
+	 *
+	 * @param string $back Where to go afterwards.
+	 */
+	public static function sign_in_page( string $back ): string {
+		$page = (int) get_option( self::OPTION_SIGN_IN, 0 );
+		$url  = $page > 0 && 'publish' === get_post_status( $page ) ? get_permalink( $page ) : false;
+		return $url ? add_query_arg( 'redirect_to', rawurlencode( $back ), $url ) : wp_login_url( $back );
 	}
 
 	/**
@@ -127,6 +208,60 @@ class SeatLayer_Settings {
 				'show_in_rest'      => false,
 			)
 		);
+
+		foreach ( array( self::OPTION_MEMBERS, self::OPTION_CHECKED ) as $switch ) {
+			register_setting(
+				self::OPTION_GROUP,
+				$switch,
+				array(
+					'type'              => 'string',
+					'sanitize_callback' => array( __CLASS__, 'sanitize_switch' ),
+					'default'           => '',
+					'show_in_rest'      => false,
+				)
+			);
+		}
+
+		register_setting(
+			self::OPTION_GROUP,
+			self::OPTION_ROLES,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( __CLASS__, 'sanitize_roles' ),
+				'default'           => array(),
+				'show_in_rest'      => false,
+			)
+		);
+
+		register_setting(
+			self::OPTION_GROUP,
+			self::OPTION_SIGN_IN,
+			array(
+				'type'              => 'integer',
+				'sanitize_callback' => 'absint',
+				'default'           => 0,
+				'show_in_rest'      => false,
+			)
+		);
+	}
+
+	/**
+	 * Sanitize a checkbox.
+	 *
+	 * @param mixed $value Raw submitted value.
+	 */
+	public static function sanitize_switch( $value ): string {
+		return '1' === $value || 1 === $value || true === $value ? '1' : '';
+	}
+
+	/**
+	 * Keep only roles this site has.
+	 *
+	 * @param mixed $value Raw submitted value.
+	 * @return string[]
+	 */
+	public static function sanitize_roles( $value ): array {
+		return is_array( $value ) ? array_values( array_intersect( array_keys( wp_roles()->roles ), $value ) ) : array();
 	}
 
 	/**
@@ -143,7 +278,7 @@ class SeatLayer_Settings {
 		$value = is_string( $value ) ? trim( $value ) : '';
 
 		if ( '' === $value ) {
-			return self::secret_key();
+			return self::saved_key();
 		}
 
 		if ( '__remove__' === $value ) {
@@ -159,7 +294,7 @@ class SeatLayer_Settings {
 				__( 'That does not look like a SeatLayer secret key. It starts with sk_live_ or sk_test_. Your previous key was kept.', 'seatlayer-seating-charts' ),
 				'error'
 			);
-			return self::secret_key();
+			return self::saved_key();
 		}
 
 		return $value;
@@ -202,7 +337,8 @@ class SeatLayer_Settings {
 			return;
 		}
 
-		$has_key = '' !== self::secret_key();
+		$in_config = self::key_in_config();
+		$has_key   = '' !== self::secret_key();
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'SeatLayer', 'seatlayer-seating-charts' ); ?></h1>
@@ -233,11 +369,15 @@ class SeatLayer_Settings {
 								class="regular-text"
 								autocomplete="off"
 								placeholder="<?php echo $has_key ? esc_attr__( 'Saved. Leave blank to keep', 'seatlayer-seating-charts' ) : esc_attr( 'sk_live_…' ); ?>"
+								<?php disabled( $in_config ); ?>
 							/>
+							<?php if ( $in_config ) : ?>
+								<p class="description"><?php esc_html_e( 'Set in wp-config.php as SEATLAYER_SECRET_KEY.', 'seatlayer-seating-charts' ); ?></p>
+							<?php endif; ?>
 							<p class="description" style="max-width:44em;">
 								<?php
 								esc_html_e(
-									'Optional. Used only to list your events in the editor so you can pick one from a dropdown instead of pasting an event key. The buyer chart works without it.',
+									'Optional. It lists your events in the editor, so you can pick one instead of pasting an event key. Selling to your members, below, needs it. The buyer chart works without it.',
 									'seatlayer-seating-charts'
 								);
 								?>
@@ -245,12 +385,12 @@ class SeatLayer_Settings {
 								<strong><?php esc_html_e( 'Note:', 'seatlayer-seating-charts' ); ?></strong>
 								<?php
 								esc_html_e(
-									'This key is stored in your WordPress database and can create and modify events. Anyone with database or administrator access can read it. If that is not acceptable, leave it blank and enter event keys by hand.',
+									'This key is stored in your WordPress database, and anyone with database or administrator access can read it. In SeatLayer, make a Custom key that can only Read events and Sign customers in. You can also set it in wp-config.php as SEATLAYER_SECRET_KEY instead.',
 									'seatlayer-seating-charts'
 								);
 								?>
 							</p>
-							<?php if ( $has_key ) : ?>
+							<?php if ( $has_key && ! $in_config ) : ?>
 								<p>
 									<label>
 										<input type="checkbox" name="<?php echo esc_attr( self::OPTION_KEY ); ?>" value="__remove__" />
@@ -303,6 +443,8 @@ class SeatLayer_Settings {
 						</td>
 					</tr>
 
+					<?php self::render_members_rows(); ?>
+
 					<tr>
 						<th scope="row">
 							<label for="seatlayer_api_base"><?php esc_html_e( 'API URL', 'seatlayer-seating-charts' ); ?></label>
@@ -326,17 +468,184 @@ class SeatLayer_Settings {
 				<?php submit_button(); ?>
 			</form>
 
+			<?php self::render_check(); ?>
+
 			<h2><?php esc_html_e( 'Shortcode', 'seatlayer-seating-charts' ); ?></h2>
 			<p><code>[seatlayer_chart event="your-event-key"]</code></p>
 			<p class="description" style="max-width:60em;">
 				<?php
 				esc_html_e(
-					'Optional attributes: height (default 640), max_selection (default 10), locale, currency. Example: [seatlayer_chart event="summer-fest" height="720" max_selection="4"]',
+					'The seat map on the page. Optional attributes: height (default 640), max_selection (default 10), locale, currency. Example: [seatlayer_chart event="summer-fest" height="720" max_selection="4"]',
+					'seatlayer-seating-charts'
+				);
+				?>
+			</p>
+			<p><code>[seatlayer_chart event="your-event-key" show="card" open="popup"]</code></p>
+			<p class="description" style="max-width:60em;">
+				<?php
+				esc_html_e(
+					'A button in place of the map. show is card (the event with a button) or button (the button alone). open is popup (the seat map over your page) or page (the event on your ticket site, in a new tab). button_text changes the words on it.',
 					'seatlayer-seating-charts'
 				);
 				?>
 			</p>
 		</div>
 		<?php
+	}
+
+	/**
+	 * The settings for selling to signed-in members.
+	 */
+	private static function render_members_rows(): void {
+		$roles = self::member_roles();
+		?>
+		<tr>
+			<th scope="row"><?php esc_html_e( 'Members', 'seatlayer-seating-charts' ); ?></th>
+			<td>
+				<label>
+					<input type="checkbox" name="<?php echo esc_attr( self::OPTION_MEMBERS ); ?>" value="1" <?php checked( self::members_on() ); ?> />
+					<?php esc_html_e( 'People who are signed in on this site buy as themselves', 'seatlayer-seating-charts' ); ?>
+				</label>
+				<p class="description" style="max-width:44em;">
+					<?php
+					esc_html_e(
+						'Their name and email are filled in, each order has their member ID, and they can buy events that are for members only. Everyone else still buys as a guest. It needs a secret key that can Sign customers in, and this site under Embed domains, as described under Checkout.',
+						'seatlayer-seating-charts'
+					);
+					?>
+				</p>
+			</td>
+		</tr>
+
+		<tr>
+			<th scope="row"><?php esc_html_e( 'Who is a member', 'seatlayer-seating-charts' ); ?></th>
+			<td>
+				<fieldset>
+					<legend class="screen-reader-text"><?php esc_html_e( 'Who is a member', 'seatlayer-seating-charts' ); ?></legend>
+					<?php foreach ( wp_roles()->get_names() as $role => $name ) : ?>
+						<label style="display:inline-block;margin:0 16px 6px 0;">
+							<input type="checkbox" name="<?php echo esc_attr( self::OPTION_ROLES ); ?>[]" value="<?php echo esc_attr( $role ); ?>" <?php checked( in_array( (string) $role, $roles, true ) ); ?> />
+							<?php echo esc_html( translate_user_role( $name ) ); ?>
+						</label>
+					<?php endforeach; ?>
+				</fieldset>
+				<p class="description" style="max-width:44em;">
+					<?php esc_html_e( 'Choose the roles your membership plugin gives to members. With none chosen, everyone who is signed in is a member.', 'seatlayer-seating-charts' ); ?>
+				</p>
+			</td>
+		</tr>
+
+		<tr>
+			<th scope="row">
+				<label for="<?php echo esc_attr( self::OPTION_SIGN_IN ); ?>"><?php esc_html_e( 'Sign-in page', 'seatlayer-seating-charts' ); ?></label>
+			</th>
+			<td>
+				<?php
+				wp_dropdown_pages(
+					array(
+						'name'              => esc_attr( self::OPTION_SIGN_IN ),
+						'id'                => esc_attr( self::OPTION_SIGN_IN ),
+						'selected'          => (int) get_option( self::OPTION_SIGN_IN, 0 ),
+						'show_option_none'  => esc_html__( 'The WordPress sign-in page', 'seatlayer-seating-charts' ),
+						'option_none_value' => '0',
+					)
+				);
+				?>
+				<p class="description" style="max-width:44em;">
+					<?php esc_html_e( 'Where people sign in or register, such as the My account page of WooCommerce or the login page of your membership plugin. Afterwards they come back to the event.', 'seatlayer-seating-charts' ); ?>
+				</p>
+			</td>
+		</tr>
+
+		<tr>
+			<th scope="row"><?php esc_html_e( 'Email addresses', 'seatlayer-seating-charts' ); ?></th>
+			<td>
+				<label>
+					<input type="checkbox" name="<?php echo esc_attr( self::OPTION_CHECKED ); ?>" value="1" <?php checked( self::emails_are_checked() ); ?> />
+					<?php esc_html_e( 'This site already checks that an email address belongs to the person', 'seatlayer-seating-charts' ); ?>
+				</label>
+				<p class="description" style="max-width:44em;">
+					<?php esc_html_e( 'Leave this off unless nobody can use an account before opening a link sent to its email address. While it is off, each member opens such a link once, before they first buy as a member. Setting a password by email counts.', 'seatlayer-seating-charts' ); ?>
+				</p>
+			</td>
+		</tr>
+
+		<tr>
+			<th scope="row"><?php esc_html_e( 'Member login page', 'seatlayer-seating-charts' ); ?></th>
+			<td>
+				<code><?php echo esc_html( SeatLayer_Members::sign_in_url() ); ?></code>
+				<p class="description" style="max-width:44em;">
+					<?php esc_html_e( 'In your SeatLayer dashboard, open Settings > Customer accounts and save this address under Member login. An event for members only then sends people here to sign in, and back to the event.', 'seatlayer-seating-charts' ); ?>
+				</p>
+			</td>
+		</tr>
+		<?php
+	}
+
+	/**
+	 * A button that asks SeatLayer for a pass, and says in words what is missing.
+	 */
+	private static function render_check(): void {
+		if ( ! self::members_on() ) {
+			return;
+		}
+		?>
+		<h2><?php esc_html_e( 'Check selling to members', 'seatlayer-seating-charts' ); ?></h2>
+		<form method="post">
+			<?php wp_nonce_field( 'seatlayer_check', 'seatlayer_check' ); ?>
+			<p><?php esc_html_e( 'Asks SeatLayer for a pass for you, as the seat map does for a member. Nothing is booked.', 'seatlayer-seating-charts' ); ?></p>
+			<?php submit_button( __( 'Check now', 'seatlayer-seating-charts' ), 'secondary', 'seatlayer_check_now', false ); ?>
+		</form>
+		<?php
+		if ( ! isset( $_POST['seatlayer_check'] ) || ! wp_verify_nonce( sanitize_key( $_POST['seatlayer_check'] ), 'seatlayer_check' ) ) {
+			return;
+		}
+
+		$made = SeatLayer_API::post(
+			'/v1/customer-passes',
+			array( 'origin' => self::site_origin() ) + SeatLayer_Members::fields( wp_get_current_user() )
+		);
+		printf(
+			'<div class="notice notice-%1$s inline"><p>%2$s</p></div>',
+			$made['ok'] ? 'success' : 'error',
+			esc_html( self::check_result( $made ) )
+		);
+	}
+
+	/**
+	 * What the answer to the check means, and what to do about it.
+	 *
+	 * @param array{ok:bool,status:int,code:string,body:array<string,mixed>} $made Answer.
+	 */
+	public static function check_result( array $made ): string {
+		if ( $made['ok'] ) {
+			return 0 === strpos( self::secret_key(), 'sk_test_' )
+				? __( 'It works, for test events. Your ticket site signs in people with a live key only, so use a sk_live_ key before you sell.', 'seatlayer-seating-charts' )
+				: __( 'It works. Signed-in members can buy as themselves.', 'seatlayer-seating-charts' );
+		}
+		if ( 'no_key' === $made['code'] ) {
+			return __( 'No secret key is saved. Add one above.', 'seatlayer-seating-charts' );
+		}
+		if ( 'unreachable' === $made['code'] ) {
+			return __( 'This site could not reach SeatLayer. Ask your host whether it can open connections to api.seatlayer.io.', 'seatlayer-seating-charts' );
+		}
+		if ( 'insufficient_scope' === $made['code'] ) {
+			return __( 'This secret key is not allowed to sign people in. In SeatLayer, open Developer > API keys and make a Custom key with Read events and Sign customers in.', 'seatlayer-seating-charts' );
+		}
+		if ( 'origin_not_allowed' === $made['code'] ) {
+			return sprintf(
+				/* translators: %s: this site's address. */
+				__( 'SeatLayer does not know this site yet. Open Developer > Embed there and add %s under Embed domains.', 'seatlayer-seating-charts' ),
+				self::site_origin()
+			);
+		}
+		if ( 401 === $made['status'] ) {
+			return __( 'SeatLayer rejected the secret key. Check it above.', 'seatlayer-seating-charts' );
+		}
+		return sprintf(
+			/* translators: %d: HTTP status code. */
+			__( 'SeatLayer returned an unexpected response (HTTP %d).', 'seatlayer-seating-charts' ),
+			$made['status']
+		);
 	}
 }

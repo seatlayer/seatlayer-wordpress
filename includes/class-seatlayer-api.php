@@ -12,12 +12,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The plugin's entire authenticated API surface: listing events.
+ * The plugin's entire authenticated API surface: listing events for the block
+ * editor, and saying who is signed in when members buy as themselves.
  *
- * Everything a BUYER does — loading the chart, holding seats, paying — happens
- * from the browser against SeatLayer's public endpoints, which take no key. So
- * this class exists only to make the block editor pleasant, and the secret key
- * never leaves the server.
+ * Everything else a BUYER does — loading the chart, holding seats, paying —
+ * happens from the browser against SeatLayer's public endpoints, which take no
+ * key. The secret key never leaves the server.
  *
  * Uses `wp_remote_get()` rather than cURL so site proxy settings, timeouts, and
  * the `http_request_args` filters that hosts and admins depend on all apply.
@@ -126,6 +126,53 @@ class SeatLayer_API {
 			'ok'     => true,
 			'events' => $events,
 		);
+	}
+
+	/**
+	 * Send one authenticated request.
+	 *
+	 * @param string              $path    Path on the API, from `/v1`.
+	 * @param array<string,mixed> $body    Fields to send as JSON.
+	 * @param int                 $timeout Seconds to wait.
+	 * @return array{ok:bool,status:int,code:string,body:array<string,mixed>} `status` is 0 when SeatLayer was not reached.
+	 */
+	public static function post( string $path, array $body, int $timeout = self::TIMEOUT ): array {
+		$result = array(
+			'ok'     => false,
+			'status' => 0,
+			'code'   => 'no_key',
+			'body'   => array(),
+		);
+
+		$key = SeatLayer_Settings::secret_key();
+		if ( '' === $key ) {
+			return $result;
+		}
+
+		$response = wp_remote_post(
+			SeatLayer_Settings::api_base() . $path,
+			array(
+				'timeout'     => $timeout,
+				'redirection' => 0,
+				'headers'     => array(
+					'Authorization' => 'Bearer ' . $key,
+					'Accept'        => 'application/json',
+					'Content-Type'  => 'application/json',
+				),
+				'body'        => wp_json_encode( $body ),
+			)
+		);
+		if ( is_wp_error( $response ) ) {
+			$result['code'] = 'unreachable';
+			return $result;
+		}
+
+		$answer           = json_decode( wp_remote_retrieve_body( $response ), true );
+		$result['status'] = (int) wp_remote_retrieve_response_code( $response );
+		$result['body']   = is_array( $answer ) ? $answer : array();
+		$result['ok']     = $result['status'] >= 200 && $result['status'] <= 299;
+		$result['code']   = isset( $result['body']['code'] ) ? (string) $result['body']['code'] : '';
+		return $result;
 	}
 
 	/**

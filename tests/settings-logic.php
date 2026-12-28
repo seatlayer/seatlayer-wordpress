@@ -95,5 +95,10 @@ $GLOBALS['errors']                     = array();
 ok( 'url: http elsewhere keeps stored',    SeatLayer_Settings::sanitize_base_url( 'http://api.example.test' ), 'https://api.example.test' );
 ok( 'url: http elsewhere says why',        $GLOBALS['errors'], array( 'seatlayer_insecure_api' ) );
 
+/* ---- wp-config.php sets the key: it is used, and never copied to the database ---- */
+define( 'SEATLAYER_SECRET_KEY', 'sk_live_FROMTHECONFIGFILE' );
+ok( 'config key: used',                    SeatLayer_Settings::secret_key(), 'sk_live_FROMTHECONFIGFILE' );
+ok( 'config key: saving keeps the old one', SeatLayer_Settings::sanitize_secret_key( null ), 'sk_live_ABCDEFGHIJKLMNOP' );
+
 echo $fail === 0 ? "\nALL PASS\n" : "\n$fail FAILURE(S)\n";
 exit( $fail === 0 ? 0 : 1 );

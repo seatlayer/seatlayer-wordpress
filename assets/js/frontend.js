@@ -74,6 +74,28 @@
 		node.appendChild( box );
 	}
 
+	/**
+	 * The pass of the member who is signed in to this site, or null for a guest.
+	 *
+	 * A POST, because no cache may answer it: a pass belongs to one person. When it
+	 * fails, the picker goes on as for a guest.
+	 */
+	function askForPass( url ) {
+		return fetch( url, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: { Accept: 'application/json' },
+		} ).then( function ( res ) {
+			if ( res.status === 401 ) {
+				return null;
+			}
+			if ( ! res.ok ) {
+				throw new Error( 'seatlayer_pass_' + res.status );
+			}
+			return res.json();
+		} );
+	}
+
 	function mount( node ) {
 		if ( node.dataset[ MOUNTED ] === '1' ) {
 			return;
@@ -136,6 +158,17 @@
 		}
 		if ( config.currency ) {
 			options.currency = config.currency;
+		}
+
+		if ( config.passUrl ) {
+			options.customerPass = function () {
+				return askForPass( config.passUrl );
+			};
+		}
+		if ( config.signInUrl ) {
+			options.onMemberLogin = function () {
+				window.location.assign( config.signInUrl + '&back=' + encodeURIComponent( window.location.href ) );
+			};
 		}
 
 		var picker = new sdk.SeatPicker( options );
