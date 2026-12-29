@@ -8,426 +8,152 @@ Stable tag: 0.3.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
-Free WordPress seating chart plugin for reserved seating. Buyers pick exact seats on an interactive seat map and pay into your own account.
+Sell event tickets with a seating chart on your site. Buyers pick their exact seats and pay into your own payment account.
 
 == Description ==
 
-SeatLayer is a WordPress seating chart plugin for selling event tickets with
-reserved seats. Add an interactive seat map to a page or post, let visitors
-choose where they sit, and take payment into your own account.
+**Sell seats, not only tickets, on your own WordPress site.** Visitors open your seating chart, pick their exact seats and pay. The money goes into your own payment account, and every buyer gets their tickets by email.
 
-Build theatre, auditorium, concert and dinner-show seating plans in SeatLayer,
-then publish them on WordPress with a Gutenberg block or shortcode.
+It is made for events where people have a seat: theatre, concerts, dance and school shows, dinner shows, clubs and stadiums.
 
-[Explore the WordPress seating chart features](https://seatlayer.io/integrations/wordpress/) ·
-[Try the interactive seat selection demo](https://app.seatlayer.io/demo/play/grand-theatre)
+[Try the seat map](https://app.seatlayer.io/demo/play/grand-theatre) · [Setup guide with pictures](https://docs.seatlayer.io/integrations/wordpress/) · [Pricing](https://seatlayer.io/pricing/)
 
-= Scale evidence =
+= What you get =
 
-Tested on public venue files in December 2026: a 200,000-seat stadium is
-ready to browse in 0.53 s on desktop. For buyers on one event at the same time,
-see the stadium answer under Frequently Asked Questions. Method and every run:
-https://github.com/seatlayer/seatlayer-performance ·
-Try the live stadium demo: https://app.seatlayer.io/demo/play/century-stadium-200k
+* **A seating chart on any page.** Or an event card with a Book now button that opens the chart in a popup.
+* **The exact seat.** Buyers see free seats, prices and the view from a seat in 3D. Or they ask for the best seats together.
+* **No seat sold twice.** Seats are kept while a buyer pays, and go back on sale if they don't.
+* **Your money goes to you.** 14 payment gateways, Stripe, PayPal and Square among them, each with your own account.
+* **Tickets with a QR code.** One for every seat, by email and as a PDF. Scan them at the door with the SeatLayer app for iPhone and Android, or in a phone browser.
+* **Sales to your members.** Whoever is signed in on your site buys with their name and email filled in. An event can be for members only.
+* **Rows, tables, booths and standing areas** in one chart, with wheelchair seats, ticket types such as Adult and Child, and discount codes.
 
-= Interactive seat maps and reserved seating =
+= How it works =
 
-* **Numbered seats and venue sections.** Show row, seat, section, price and
-  availability for exact-seat selection.
-* **Tables, booths and general-admission areas.** Combine reserved rows with
-  other seating and capacity areas in one published venue chart.
-* **Accessible seating and multiple floors.** Show your configured seat labels
-  and floor layouts.
-* **Best Available for groups.** Find a suitable group together using
-  [best-available seat selection](https://docs.seatlayer.io/buyer-sdk/best-available/).
+1. In SeatLayer, draw your venue or start from a template, and create your event.
+2. Connect your payment gateway.
+3. In WordPress, add the **SeatLayer seating chart** block to a page and choose the event.
 
-= 3D seat views and mobile seat selection =
+= What it costs =
 
-Buyers can switch between the map and **interactive 3D**, with the view from
-each seat, for venues up to 60,000 seats, on supported browsers and devices,
-with a full 2D fallback. Explore SeatLayer's
-[3D seating charts](https://seatlayer.io/3d-seat-map/).
+The plugin is free. SeatLayer costs $0.50 for each confirmed ticket, and your first 25 tickets are free. There is no subscription and no percentage. Your payment gateway charges its own fee.
 
-The responsive picker adapts to the space on your page, with touch selection,
-pinch-to-zoom and a mobile selection summary. Chart branding and category
-colours come from your SeatLayer venue configuration.
+= Block and shortcode =
 
-= Live availability, ticket types and checkout holds =
+Use the block in the WordPress editor, or a shortcode in Elementor and other page builders:
 
-* **Live seat availability** updates as inventory changes.
-* **Ticket types and category pricing** show the options configured for the
-  event, such as Adult, Child or Senior tickets.
-* **Active event offers** appear in the buyer journey when configured in
-  SeatLayer.
-* **Temporary seat holds** protect the selected inventory during checkout,
-  with a countdown and automatic release when a hold expires.
-* **Confirmed bookings and ticket emails** follow successful payment into
-  the organizer's own account.
-
-SeatLayer manages inventory, payment totals and bookings centrally, without
-duplicating ticket inventory in your WordPress database.
-
-= A Book now button, a popup, or your ticket site =
-
-Show an event card or a button on your page, one for each event if you like. It
-opens the seat map in a popup over your page, or the event on your SeatLayer
-ticket site. You choose once in the settings, and can choose differently for one
-block. The seat map can also be on the page itself, or be there just to look at,
-with live seats, prices and a Book now button.
-
-= Sell to the members of your WordPress site =
-
-Choose in the settings where people sign in on your site: the WordPress sign-in
-page, or the login page of your membership plugin. Whoever is signed in buys as
-themselves: name and email are filled in, and the order has their member ID.
-Everyone else still buys as a guest.
-
-For an event that is for members only, everyone can look at the seat map and
-choose seats. Until they are signed in, the button says Book now and asks for the
-sign-in. They come back to the same seats.
-
-= Gutenberg block and seating chart shortcode =
-
-Add the **SeatLayer seating chart** block in the WordPress editor, or use:
-
-`[seatlayer_chart event="your-event" height="720" max_selection="6"]`
-
-Set the event, height, maximum seat selection, `locale` and `currency`. For a
-button, use:
+`[seatlayer_chart event="your-event"]`
 
 `[seatlayer_chart event="your-event" show="card"]`
 
-`show` is `map`, `look` (the map to look at, with a button), `card` or `button`. `open` is `popup`, or `page` for your ticket
-site; without it, the button does what the settings say. `button_text` changes
-the words on the button.
-The block supports wide/full alignment where your theme provides it. Currency
-is a display fallback; the event's configured prices remain authoritative.
-
-Enter an event key or use an optional server-side secret key for an event
-dropdown. Scripts and styles load only on pages containing a chart.
-
-See the [WordPress seat map setup guide](https://docs.seatlayer.io/integrations/wordpress/)
-for block settings and shortcode options.
-
-= Accept payments into your own payment account =
-
-Buyers pay on your WordPress page, and the money goes into your own account.
-Some gateways take payment on the page itself. A gateway that opens its own
-secure checkout returns the buyer to your page once you add your site's address
-in SeatLayer; until then, the buyer finishes on SeatLayer's confirmation page.
-
-SeatLayer supports 14 payment gateways, including Stripe, PayPal and Square.
-Ticket money goes straight to your own account.
-
-Manage venue layouts, events, ticket prices, offers, orders, refunds and ticket
-delivery in the [SeatLayer dashboard](https://app.seatlayer.io/). Buyers get a
-QR code and printable PDF ticket for every seat, and you can check tickets in at
-the door from a phone browser.
-
-= Pricing =
-
-The plugin is free. Selling is self-serve with no approval step: you need a free
-SeatLayer account, a published seating chart, an event and payments set up
-under Payments. SeatLayer charges $0.50 per confirmed ticket, and your first 25 tickets
-are free. There is no subscription and no percentage of the ticket price; your
-payment gateway charges its own processing fee. See
-[pricing](https://seatlayer.io/pricing/).
+* `show`: `map` for the seating chart, `card` for the event with a button, `button` for the button alone, `look` for a chart to look at, with a button.
+* `open`: what the button opens, `popup` or `page` for your ticket site.
+* `button_text`, `height`, `max_selection`, `locale` and `currency` are optional. The [guide](https://docs.seatlayer.io/integrations/wordpress/) explains each one.
 
 == Installation ==
 
-1. Install and activate **SeatLayer – Seating Chart, Seat Map & Reserved Seating Tickets**.
-2. Sign up free at [SeatLayer](https://app.seatlayer.io/), create and publish
-   a venue chart, then create your event.
-3. Set up payments under **Payments** in the SeatLayer dashboard. SeatLayer
-   supports 14 payment gateways, including Stripe, PayPal and Square, and ticket
-   money is paid to your own account.
-4. Add the **SeatLayer seating chart** block or `[seatlayer_chart]` shortcode
-   to a WordPress page and enter your event key.
-5. Check the seating chart and checkout flow, then publish your event page.
+1. Install and activate the plugin.
+2. Make a free account at [SeatLayer](https://app.seatlayer.io/). Create your seating chart and your event, and connect your payment gateway under **Payments**.
+3. In SeatLayer, open **Developer → Embed** and add the address of your site. Buyers who pay on a gateway's own page then come back to your page.
+4. In WordPress, add the **SeatLayer seating chart** block to a page and paste your event key.
+5. Try it with a test booking, then publish the page.
 
-A secret key under **Settings → SeatLayer** is optional. It enables the
-editor's event dropdown and selling to your members; the public chart works with
-the event key alone.
+A secret key under **Settings → SeatLayer** is optional. With it you choose events from a list, and can sell to your members.
 
 == Frequently Asked Questions ==
 
-= Is the plugin free? =
+= Is it free? =
 
-Yes. The plugin is free and MIT licensed. SeatLayer charges $0.50 per confirmed
-ticket, your first 25 tickets are free, and there is no subscription.
+The plugin is free and open source. SeatLayer costs $0.50 for each confirmed ticket, and the first 25 are free.
 
-= Is this a WordPress seating chart plugin or a full ticketing plugin? =
+= Do I need a SeatLayer account? =
 
-Both, for seated events. WordPress renders the interactive seating chart and
-the seat picker, and the buyer completes checkout through the organizer's own
-payment account, so ticket money arrives in your own payment account. Venue
-layouts, inventory, holds, orders and ticket delivery stay in SeatLayer, which
-bills its hosted-ticket usage separately from your gateway's fees.
+Yes, a free one. You make your seating chart, events and prices there, and see your orders. WordPress shows the chart and sells the seats.
+
+= Which payment gateways can I use? =
+
+Stripe, PayPal, Square, Braintree, Authorize.Net, Checkout.com, Mollie, Razorpay, Tap, Mercado Pago, Xendit, Flutterwave, Paystack and iyzico. You use your own account, and the money goes straight to it.
+
+= Can only my members buy? =
+
+Yes. Turn on **Members only** for the event in SeatLayer, and choose in the plugin's settings where people sign in. Everyone can look and choose seats. Book now asks them to sign in, and they come back to the same seats. It works with plugins that sign people in as WordPress users, such as ARMember, Ultimate Member and WooCommerce.
+
+= Does it work with WooCommerce? =
+
+Both run on the same site. Tickets are paid in the SeatLayer checkout, not in the WooCommerce cart, and make no WooCommerce order.
 
 = Does it work with Elementor and other page builders? =
 
-Yes. Use the block in the block editor, or paste the `[seatlayer_chart]`
-shortcode into any builder or classic editor that accepts shortcodes, including
-Elementor.
+Yes. Paste the shortcode into any builder that accepts shortcodes.
 
-= Which payment gateways can buyers use? =
+= Can I draw the seating chart inside WordPress? =
 
-SeatLayer supports 14 payment gateways, including Stripe, PayPal and Square,
-paid to your own account. Need a payment gateway that is not among the 14? Ask SeatLayer to add it.
+You draw it in SeatLayer, from a template or from your floor plan. Then you show it on any WordPress page.
 
-= Do buyers get e-tickets with QR codes? =
+= Does it work on phones? =
 
-Yes. Each buyer gets a confirmation email with a QR code and a printable PDF
-ticket for every seat, and your staff scan tickets at the door with the
-SeatLayer app for iPhone or Android, or any phone browser.
+Yes. Buyers move the chart with a finger, zoom in and tap a seat. It speaks 43 languages.
 
-= Can I sell at the box office and scan tickets at the door? =
+= Do buyers see the view from their seat? =
 
-Yes, from your SeatLayer account. Staff sell at the counter from the same live
-seat map and print on an 80 mm roll or A4, and a seat sold at the counter is
-gone from your WordPress page at once. At the door, staff scan each ticket with
-the SeatLayer app for iPhone or Android, or any phone browser. All of this is included in the
-$0.50 ticket price.
+Yes, in 3D, in browsers that support it. The very largest stadiums show the flat map only.
 
-= Can I sell tickets for a stadium or arena from WordPress? =
+= Can I also sell at the counter? =
 
-Yes. SeatLayer's seat map handles stadium charts: a 200,000-seat stadium is
-ready to browse in 0.53 s on desktop. Tested at 10,000 simulated concurrent buyers on one 12,000-seat event (18 September 2026): engine-side hold latency p99 9 ms, zero server errors. Method, fixtures and run files: https://github.com/seatlayer/seatlayer-performance.
-Also evaluate your own chart, WordPress theme and target devices before opening sales.
+Yes, in your SeatLayer account. The counter sells from the same chart, so a seat sold there is gone from your website at once.
 
-= Can buyers see the view from their seat in 3D? =
+= Can I sell tickets without seats? =
 
-Yes. Every chart for venues up to 60,000 seats opens in 3D with the view from
-each seat, with no extra modelling and no extra charge. Buyers switch between
-the seat map and 3D on supported browsers and devices, and the 2D map is always
-there.
+A standing area works inside a seating chart. For an event with no chart at all, use another plugin.
 
-= Can I create the seating plan inside WordPress? =
+= Will it slow down my site? =
 
-You draw it in the SeatLayer Venue Designer: start from a template, click your floor plan into seats, bring an SVG or DXF
-file, or describe the venue to a chat AI and paste the venue file it writes. Then show the published chart on any WordPress page with the block or
-shortcode. The plugin provides the buyer picker and display settings.
+The chart's code loads only on pages that show a chart, a card or a button.
 
-= Can I use table seating or general admission? =
+= Is my secret key safe? =
 
-Yes, within a published chart alongside reserved seats. A pure-GA event
-without a chart uses a different ticketing flow.
-
-= Can I use it for a large theatre, arena or stadium? =
-
-The plugin uses SeatLayer's seat map. Read the
-[large-chart renderer measurements](https://docs.seatlayer.io/platform/renderer-performance/)
-for what it does on big venue charts: 200,000 seats chart-ready in 0.53 s on
-desktop, with SDK 1.8.0. Those measure the seat map itself; also
-evaluate your own chart, WordPress theme and target devices before opening sales.
-
-= Does this integrate with WooCommerce checkout? =
-
-It can run on a site that also uses WooCommerce. SeatLayer ticket purchases go
-through the organizer's own payment account and do not create WooCommerce cart
-line items or orders.
-
-= Can only the members of my website buy? =
-
-Yes. Turn on **Members only** for the event in SeatLayer, and choose in the
-plugin's settings where people sign in. Everyone can look at the seat map and
-choose seats. Until they are signed in, the button says Book now and asks for the
-sign-in on your site. They come back to the same seats. It works with any plugin that signs people in as WordPress users.
-
-= Why does a member get an email to confirm their address? =
-
-Only on your ticket site, and only once. Signing in there also opens the tickets
-bought with the same email address, and some plugins, such as WooCommerce, sign
-people in before their address is checked. Setting a password by email counts. If
-your site already checks every address, say so under **More settings** and nobody
-gets that email. The seat map on your own page never asks for it.
-
-= Can two buyers purchase the same seat? =
-
-No. Only one active hold can own a seat, and an expired hold returns its seats
-to sale. If a payment completes after its hold expired and the seat cannot be
-booked, SeatLayer refunds the buyer automatically and flags the order.
-
-= Where is my optional secret key stored? =
-
-In your WordPress database, used server-side and never sent to visitors.
-Database administrators can read it. You can set it in wp-config.php as
-`SEATLAYER_SECRET_KEY` instead, or leave it blank and enter event keys directly.
-
-= Can I build a custom seat booking integration? =
-
-Yes. Developers who need their own buyer controls, cart or payment flow can use
-the SeatLayer JavaScript seat map SDK and the seat booking API instead. This
-plugin provides the hosted ticketing flow described above.
+It stays on your server and is never sent to visitors. Anyone with access to your database can read it. You can also set it in wp-config.php as `SEATLAYER_SECRET_KEY`, or use none.
 
 == External services ==
 
-This plugin connects to SeatLayer's hosted seating and ticketing service. It
-requires a SeatLayer account. These services are contacted during use:
+The seating chart and the ticket sale run on [SeatLayer](https://seatlayer.io/), so the plugin connects to it and needs a SeatLayer account. Here is what is sent, and when. SeatLayer's [privacy policy](https://seatlayer.io/privacy/) says what happens with it.
 
-**SeatLayer CDN (`cdn.seatlayer.io`)**
-
-Loads the seating-chart renderer only on pages containing a chart, from
-`https://cdn.seatlayer.io/seatlayer-js@1.9.0/seatlayer.js`.
-The browser sends its normal IP address, user agent and referrer; the plugin
-adds no visitor data to that script request.
-
-**SeatLayer API (`api.seatlayer.io`)**
-
-On chart load, fetches the layout and live availability. During selection and
-checkout, creates seat holds and payment sessions. Requests include the event
-key and selected inventory; payment also needs the buyer's email and optional
-name. If the event asks for more, such as a phone number, answers to the organizer's
-questions, a discount code or a yes to news by email, checkout sends what the
-buyer enters. Hold requests carry a random ID that the browser tab keeps until
-it closes; it limits how many seats one buyer can hold and says nothing about
-who they are. Payment starts with the hold ID, and SeatLayer computes the amount from
-its records. Checkout also sends the page URL so a card buyer returns to it; SeatLayer
-only uses it if it matches a site address you added.
-
-When a chart loads, or fails to load, the page also sends SeatLayer a short
-technical report: the event key, loading times or the error, the number of seats
-and the renderer version. It contains no buyer details and no seat choice.
-
-If an administrator saves a secret key, the WordPress server uses it to list
-events in the block editor. That key is not sent to visitors.
-
-If an administrator chooses where people sign in, the WordPress server also tells
-SeatLayer who is signed in: their email address, name and member ID. It does so
-when a signed-in visitor uses a seat map or opens your ticket site, and when they
-sign out. Nothing is sent for visitors who are not signed in.
-
-When a payment for a paid ticket starts, it can also carry what your ad tags stored
-in the browser: Meta's `_fbp` and `_fbc`, TikTok's `_ttp` and click ID, and the
-page's address. SeatLayer keeps them, with the buyer's IP address and browser, only
-if you set up server events for Meta or TikTok there, to tell them of the sale. Nothing is sent after a visitor's no: a
-no to marketing or statistics cookies in a consent plugin that works with the WP
-Consent API, or a browser that asks not to be tracked. If your site has no such
-plugin, SeatLayer keeps them only for visitors outside the EU, the UK and
-Switzerland.
-
-**SeatLayer event card, button and event pages (`app.seatlayer.io`)**
-
-A page with an event card, a button or a seat map loads a script from
-`https://app.seatlayer.io/sl-event-widget@0.js`. For a card or a button, the
-script reads the event's public details from the SeatLayer API, and loads the seat
-map from the SeatLayer CDN when a visitor presses the button. After a paid order,
-it tells the ad tags that are already on your page (Meta Pixel, TikTok Pixel,
-Google tag or Tag Manager) of the sale: the event, the amount, the number of
-tickets and a code that can't be turned back into the order. It adds no tag of its
-own, and tells nothing after a visitor's no. A button that opens your ticket site leads
-to the event's page at `https://app.seatlayer.io/e/EVENT`, or on your own ticket
-site address.
-
-If your buttons open your ticket site and your site has a consent plugin that works
-with the WP Consent API, the plugin keeps the visitor's cookie choice in one more
-cookie for your whole domain: `sl_consent`, with `granted` or `denied`. A ticket site
-on your own domain follows it. It is written only after the visitor has answered.
-
-If your site's address is not added in SeatLayer, a buyer who pays on a
-gateway's own checkout page returns to `https://app.seatlayer.io/e/EVENT`,
-SeatLayer's confirmation page. The URL carries the event key and a one-time
-return code, not an amount, a hold ID or buyer details.
-
-**The organizer's payment gateway (one of the 14 SeatLayer supports, such as Stripe, PayPal or Square)**
-
-After seat selection, processes payment into the organizer's own payment
-account. SeatLayer sends the amount, currency and buyer email needed for
-payment. Card details go directly to the payment provider and never pass
-through this plugin or your WordPress database.
-
-[Stripe Privacy Policy](https://stripe.com/privacy) ·
-[PayPal Privacy Statement](https://www.paypal.com/myaccount/privacy/privacyhub) ·
-[Razorpay Privacy Policy](https://razorpay.com/privacy) ·
-[Tap Privacy Policy](https://www.tap.company/en-kw/privacy) ·
-[Mercado Pago (Mercado Libre) Privacy Statement](https://www.mercadolibre.com/privacy/privacy-notice) ·
-[Xendit Privacy Policy](https://www.xendit.co/en/privacy-policy/) ·
-[Flutterwave Privacy Policy](https://flutterwave.com/us/privacy-policy) ·
-[Square Privacy Notice](https://squareup.com/us/en/legal/general/privacy) ·
-[Braintree (a PayPal service) Privacy Statement](https://www.paypal.com/myaccount/privacy/privacyhub) ·
-[Authorize.Net (a Visa company) Privacy Policy](https://www.visa.com/en-us/legal/privacy-policy) ·
-[Checkout.com Privacy Notice](https://www.checkout.com/legal/privacy-notice) ·
-[Mollie Privacy Statement](https://www.mollie.com/legal/privacy) ·
-[Paystack Merchant Privacy Policy](https://paystack.com/privacy/merchant) ·
-[iyzico Privacy Policy](https://www.iyzico.com/en/privacy-policy) ·
-[SeatLayer Terms of Service](https://seatlayer.io/terms) ·
-[SeatLayer Privacy Policy](https://seatlayer.io/privacy)
+* **A page with a chart, card or button** loads a script from `app.seatlayer.io` and the seating chart from `cdn.seatlayer.io` (behind a button, once it is pressed), and reads the event, its prices and free seats from `api.seatlayer.io`. These see the visitor's IP address and browser, as every website does. A short technical report says how fast the chart loaded, or why it did not. It names no visitor and no seat.
+* **When somebody buys**, SeatLayer gets the seats, the email address, the name if given, and what else your event asks for. It also gets the address of the page, to bring the buyer back, and a random ID of the browser tab, to limit how many seats one buyer can keep.
+* **The payment** is taken by your own payment gateway. It gets the amount, the currency and the buyer's email. Card details go straight to it, never through this plugin or your database. If your site's address is not added in SeatLayer, a buyer who pays on the gateway's own page ends on SeatLayer's confirmation page.
+* **If you save a secret key**, your server uses it to list your events in the editor.
+* **If you choose where people sign in**, your server sends SeatLayer the email address, name and member ID of a visitor who is signed in, when they use a chart or open your ticket site, and tells it when they sign out. Nothing is sent for anyone else.
+* **After a paid order**, the script tells the ad tags that are already on your page (Meta Pixel, TikTok Pixel, Google tag or Tag Manager) the event, the amount, the number of tickets and a code for the order. It adds no tag of its own. The payment can also carry what those tags stored in the browser: Meta's `_fbp` and `_fbc`, TikTok's `_ttp` and click ID. SeatLayer keeps these, with the buyer's IP address and browser, only if you set up server events for Meta or TikTok there.
+* **A visitor's no counts.** The ad tags hear nothing, and SeatLayer gets no ad IDs, after a no in a consent plugin that works with the WP Consent API, or from a browser that asks not to be tracked. Without such a plugin, SeatLayer keeps the ad IDs only for visitors outside the EU, the UK and Switzerland.
+* **One cookie, `sl_consent`**, holds the visitor's yes or no for your ticket site. It is set only if your buttons open the ticket site and your consent plugin works with the WP Consent API.
 
 == Screenshots ==
 
-1. Interactive seating chart on a WordPress page, with venue sections, category prices and live availability.
-2. Seat map zoomed to individual numbered seats, with a chosen seat in the selection panel.
-3. 3D seat view of the venue, so buyers can judge the view before they buy.
-4. Checkout hold countdown protecting the selected seats while the buyer pays.
-5. Mobile seat selection: touch seat map, numbered seats and the selection summary on a phone.
-6. Stadium-scale seat map: a large arena chart in the same buyer renderer.
-7. The SeatLayer seating chart block in the WordPress block editor, with its block settings.
-8. The seating chart shortcode in the block editor, for classic and page-builder layouts.
-9. Plugin settings page in wp-admin, with the optional server-side secret key and the step that returns card buyers to your page
+1. Buyers pick their exact seats in a popup over your page.
+2. Your events on your own page, each with a Book now button.
+3. The seating chart on the page itself, with free seats and prices.
+4. The hall in 3D, with the view from every seat.
+5. A member who is signed in buys with their name and email filled in.
+6. On a phone: the event, the seats and the checkout.
+7. The block in the WordPress editor.
+8. The settings: where people sign in, and what Book now opens.
 
 == Changelog ==
 
 = 0.3.0 =
-* New: show an event card or a Book now button in place of the seat map, or the seat map to look at with a Book now button. It opens the seat map in a popup, or the event on your ticket site.
-* New: people who are signed in on your site can buy as themselves, with their member ID on the order. Choose where they sign in under Settings > SeatLayer.
-* New: events for members only sell on your WordPress page. Everyone can choose seats. Visitors sign in on your site when they press Book now, and come back to the same seats.
-* New: a sale on your page reaches the ad tags your site already has: Meta Pixel, TikTok Pixel, Google tag or Tag Manager. If your own code sends the sale already, remove that code, or it counts twice.
-* New: your ticket site follows the cookie choice made on your WordPress site, with a consent plugin that works with the WP Consent API.
-* The secret key can be set in wp-config.php as SEATLAYER_SECRET_KEY.
-* Update the pinned buyer SDK CDN release from 1.7.8 to the verified 1.9.0.
+* New: a Book now button or an event card, which opens the seating chart in a popup or on your ticket site.
+* New: people who are signed in on your site buy with their name, email and member ID.
+* New: events for members only. Everyone can choose seats, and Book now asks them to sign in.
+* New: a seating chart only to look at, with a Book now button.
+* New: the ad tags on your page hear of each sale (Meta Pixel, TikTok Pixel, Google tag, Tag Manager). If your own code already sends sales, remove it, or they count twice.
+* New: your ticket site follows the cookie choice made on your WordPress site.
+* The secret key can be set in wp-config.php as `SEATLAYER_SECRET_KEY`.
 
 = 0.2.9 =
-* Update the pinned buyer SDK CDN release from 1.2.1 to the verified 1.7.8.
-* The checkout card takes discount codes, shows booking fees and group discounts, and says clearly what happened after a declined, refunded or repeated payment.
-* 3D venues have a new look, and a chart set to open in 3D now does so on your page.
-* Buttons for venue levels show the names you gave them.
-* Your theme's styles for headings and paragraphs no longer change the seat map or the checkout card.
-* Security and reliability improvements.
-* The settings page shows a rejected key once instead of twice, and says where to add your site's address in SeatLayer.
-* Wide and full alignment, chosen in the block toolbar, now take effect on the page.
-* The block uses the current WordPress block version. Tested with WordPress 7.2.
-* Describe the load report, the hold ID and the optional checkout answers under External services.
+* The checkout takes discount codes, and shows booking fees and group discounts.
+* A new look for venues in 3D. A chart set to open in 3D now does so on your page.
+* Your theme's styles no longer change the seating chart or the checkout.
+* Wide and full width, chosen in the block toolbar, now work on the page.
+* Tested with WordPress 7.2.
 
-= 0.2.8 =
-* Listing update: new plugin name and short description.
-* Documentation and release metadata only; plugin behavior is unchanged.
-
-= 0.2.7 =
-* Checkout now always opens on your WordPress page. The redirect to SeatLayer's event page, which arrived with no seats in the cart, is removed, together with the "Let buyers pay without leaving this site" and "Checkout URL" settings.
-* Update the pinned buyer SDK CDN release to the verified 1.2.1.
-
-= 0.2.6 =
-* Listing update: self-serve setup with no approval step, all seven supported payment gateways, current pricing, and new answers on price, page builders, gateways and QR tickets.
-* Documentation and release metadata only; plugin behavior is unchanged.
-
-= 0.2.5 =
-* Refreshed listing screenshots for the block editor and settings screen.
-
-= 0.2.4 =
-* Add listing screenshots of the seat map, 3D seat view, mobile seat selection, hold countdown, block editor and shortcode.
-* Update the pinned buyer SDK CDN release to the verified 0.92.5.
-* Reword payment, scale and FAQ copy, and add seating chart and stadium answers.
-
-= 0.2.3 =
-* Detail seating chart features, 3D seat views, WordPress controls and setup answers.
-* Add relevant demo, feature and developer documentation links.
-* Pin the buyer SDK CDN to the verified 0.80.3 release.
-
-= 0.2.2 =
-* Refresh the plugin listing with clearer seating chart and seat map setup guidance.
-* Document the Managed Ticketing account requirement and link the WordPress integration guide.
-* Clarify checkout holds, WooCommerce coexistence, and browser SDK loading.
-* Documentation and release metadata only; plugin behavior is unchanged.
-
-= 0.2.1 =
-* Documentation only. Refreshes the plugin listing text and the project
-  README. No plugin behaviour changes.
-
-= 0.2.0 =
-* Add optional in-page checkout with hosted-checkout fallback.
-* Return card buyers to the registered WordPress page after payment.
-* Remove plugin settings on uninstall and translate chart error messages.
-* Document external services and data sent.
-
-= 0.1.0 =
-* First release: seating chart block, shortcode and hosted payment handoff.
+[All versions](https://github.com/seatlayer/seatlayer-wordpress/releases)

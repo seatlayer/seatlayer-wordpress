@@ -184,20 +184,25 @@ svn copy trunk "tags/$VERSION"
 svn commit -m "Tag $VERSION"
 ```
 
-## Listing assets
+## The listing: text and pictures
 
-Banners, the icon and any screenshots live in the SVN `assets/` directory, a
-sibling of `trunk/` that is **not** shipped to users:
+The page on WordPress.org is `readme.txt`, and the pictures in `.wordpress-org/`,
+which go to the SVN `assets/` directory and are **not** shipped to users:
 
-- `assets/banner-1544x500.png`, `assets/banner-772x250.png`
-- `assets/icon-256x256.png`, `assets/icon-128x128.png`
-- `assets/screenshot-1.png`, `assets/screenshot-2.png`, … (optional)
+- `banner-1544x500.png` and `banner-772x250.png`
+- `icon-256x256.png` and `icon-128x128.png`, also shown in wp-admin's plugin search
+- `screenshot-1.png` to `screenshot-8.png`, 2560 x 1600
 
-The icon is what shows in wp-admin's plugin search, so it is the one asset worth
-not skipping.
+The captions under `== Screenshots ==` go by position: item *N* belongs to
+`screenshot-N.png`. So add or remove a picture and its caption together.
 
-`readme.txt` lists nine screenshots, kept in `.wordpress-org/`. When one is
-added or removed, change the `screenshot-N.png` files and the
-`== Screenshots ==` captions together. The captions are positional (item *N*
-captions `screenshot-N.png`), so a gap shifts every caption after it. Shoot at
-1544px wide or more and keep one aspect ratio across the set.
+To change only the text or the pictures, no new version is needed, and no website
+is offered an update:
+
+1. Change `readme.txt` or `.wordpress-org/`, and leave `Stable tag` as it is.
+2. Merge the change to `main`.
+3. Run the workflow **Update the WordPress.org listing** by hand. It sends only
+   those files, to `trunk`, to the tag of the version that is out and to `assets`.
+
+Keep `readme.txt` under 10 kB. WordPress.org asks for that, and for a link to the
+service and its privacy policy or terms wherever a plugin depends on one.
