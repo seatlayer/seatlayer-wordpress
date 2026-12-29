@@ -92,6 +92,20 @@ class SeatLayer_Block {
 						'type'    => 'string',
 						'default' => '',
 					),
+					'show'         => array(
+						'type'    => 'string',
+						'enum'    => array( 'map', 'look', 'card', 'button' ),
+						'default' => 'map',
+					),
+					'open'         => array(
+						'type'    => 'string',
+						'enum'    => array( '', 'popup', 'page' ),
+						'default' => '',
+					),
+					'buttonText'   => array(
+						'type'    => 'string',
+						'default' => '',
+					),
 				),
 				'supports'        => array(
 					'html'   => false,
@@ -115,6 +129,9 @@ class SeatLayer_Block {
 				'max_selection' => isset( $attributes['maxSelection'] ) ? $attributes['maxSelection'] : 10,
 				'locale'        => isset( $attributes['locale'] ) ? $attributes['locale'] : '',
 				'currency'      => isset( $attributes['currency'] ) ? $attributes['currency'] : '',
+				'show'          => isset( $attributes['show'] ) ? $attributes['show'] : 'map',
+				'open'          => isset( $attributes['open'] ) ? $attributes['open'] : '',
+				'button_text'   => isset( $attributes['buttonText'] ) ? $attributes['buttonText'] : '',
 			)
 		);
 

@@ -45,18 +45,21 @@ for f in seatlayer.php uninstall.php includes/*.php; do php -l "$f"; done
 node --check assets/js/frontend.js
 node --check assets/js/block.js
 
-# Both print ALL PASS and exit 0. Anything else blocks the release.
+# All three print ALL PASS and exit 0. Anything else blocks the release.
 php tests/settings-logic.php
+php tests/members-logic.php
 node tests/frontend-options.js
 ```
 
-The two harnesses stub only what the code under test touches, so they exercise
+The three harnesses stub only what the code under test touches, so they exercise
 the real files. They are `export-ignore`d and are not in the ZIP.
 
 - `tests/settings-logic.php` covers the settings class's pure logic: the
   secret-key sanitizer (an empty submission keeps the stored key,
   `__remove__` clears it, a bad shape keeps it), the base-URL sanitizer refusing
   `javascript:`, `data:` and `ftp:`, and `site_origin()`.
+- `tests/members-logic.php` covers who counts as a member, whose email address
+  counts as confirmed, and that a sign-in comes back only to this site.
 - `tests/frontend-options.js` runs `frontend.js` against a stub SDK and checks
   what a `SeatPicker` is constructed with: checkout on the page, `returnUrl`,
   no `onCheckout` handler, and no `?hold=` address anywhere in the file.
@@ -103,6 +106,15 @@ On the same throwaway install:
   checkout card opens over the map on the WordPress page.
 - On an event that takes no payments online, the widget's own card says so and
   the page does not navigate.
+- Show the event as a card and as a button. Each opens the seat map in a popup,
+  and with **The event on your ticket site** the event's own page.
+- Turn on **Members** and press **Check now**. Then, on an event for everyone and
+  on one for members only:
+  - Signed in: name and email are filled in, and the order has the user ID as its
+    member ID.
+  - Signed out: the first event sells to a guest. The second says it is for
+    members, and its button leads to the sign-in page and back.
+  - A new account that has not confirmed its email address gets the link once.
 - Check the return trip with a test-mode Stripe event:
   - Declare this site under **Embed domains** in the SeatLayer dashboard, copying
     the address the settings screen prints. Buy a seat. The buyer lands back on

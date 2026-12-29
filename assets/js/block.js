@@ -84,6 +84,8 @@
 			var setAttributes = props.setAttributes;
 			var blockProps = useBlockProps();
 			var events = useEvents();
+			var isMap = attributes.show === 'map';
+			var hasHeight = isMap || attributes.show === 'look';
 
 			var options = [ { label: __( 'Select an event', 'seatlayer-seating-charts' ), value: '' } ];
 			for ( var i = 0; i < events.events.length; i++ ) {
@@ -146,8 +148,41 @@
 				),
 				el(
 					PanelBody,
-					{ title: __( 'Display', 'seatlayer-seating-charts' ), initialOpen: false },
-					el( RangeControl, {
+					{ title: __( 'Display', 'seatlayer-seating-charts' ), initialOpen: true },
+					el( SelectControl, {
+						label: __( 'Show', 'seatlayer-seating-charts' ),
+						value: attributes.show,
+						options: [
+							{ label: __( 'The seat map on this page', 'seatlayer-seating-charts' ), value: 'map' },
+							{ label: __( 'The seat map to look at, and a button', 'seatlayer-seating-charts' ), value: 'look' },
+							{ label: __( 'The event with a button', 'seatlayer-seating-charts' ), value: 'card' },
+							{ label: __( 'A button only', 'seatlayer-seating-charts' ), value: 'button' },
+						],
+						onChange: function ( value ) {
+							setAttributes( { show: value } );
+						},
+					} ),
+					isMap ? null : el( SelectControl, {
+						label: __( 'The button opens', 'seatlayer-seating-charts' ),
+						value: attributes.open,
+						options: [
+							{ label: __( 'As in Settings > SeatLayer', 'seatlayer-seating-charts' ), value: '' },
+							{ label: __( 'The seat map in a popup', 'seatlayer-seating-charts' ), value: 'popup' },
+							{ label: __( 'The event on your ticket site', 'seatlayer-seating-charts' ), value: 'page' },
+						],
+						onChange: function ( value ) {
+							setAttributes( { open: value } );
+						},
+					} ),
+					isMap ? null : el( TextControl, {
+						label: __( 'Button text', 'seatlayer-seating-charts' ),
+						placeholder: __( 'Book now', 'seatlayer-seating-charts' ),
+						value: attributes.buttonText,
+						onChange: function ( value ) {
+							setAttributes( { buttonText: value } );
+						},
+					} ),
+					! hasHeight ? null : el( RangeControl, {
 						label: __( 'Height (px)', 'seatlayer-seating-charts' ),
 						value: attributes.height,
 						min: 320,
@@ -157,7 +192,7 @@
 							setAttributes( { height: value || 640 } );
 						},
 					} ),
-					el( RangeControl, {
+					! isMap ? null : el( RangeControl, {
 						label: __( 'Maximum seats per buyer', 'seatlayer-seating-charts' ),
 						value: attributes.maxSelection,
 						min: 1,
@@ -174,7 +209,7 @@
 							setAttributes( { locale: value.trim() } );
 						},
 					} ),
-					el( TextControl, {
+					! isMap ? null : el( TextControl, {
 						label: __( 'Currency', 'seatlayer-seating-charts' ),
 						help: __(
 							'Optional ISO code, e.g. USD. Defaults to the event currency.',
@@ -218,10 +253,15 @@
 					{
 						icon: 'tickets-alt',
 						label: __( 'SeatLayer seating chart', 'seatlayer-seating-charts' ),
-						instructions: __(
-							'The live chart appears when you view or preview the page. It is not rendered in the editor so that opening a page for editing cannot hold real seats.',
-							'seatlayer-seating-charts'
-						),
+						instructions: isMap
+							? __(
+								'The live chart appears when you view or preview the page. It is not rendered in the editor so that opening a page for editing cannot hold real seats.',
+								'seatlayer-seating-charts'
+							)
+							: __(
+								'The button appears when you view or preview the page.',
+								'seatlayer-seating-charts'
+							),
 					},
 					el(
 						'p',

@@ -26,6 +26,10 @@ $seatlayer_options = array(
 	'seatlayer_api_base',
 	'seatlayer_app_base',
 	'seatlayer_hosted_checkout',
+	'seatlayer_sign_in',
+	'seatlayer_open',
+	'seatlayer_member_roles',
+	'seatlayer_emails_checked',
 );
 
 foreach ( $seatlayer_options as $seatlayer_option ) {
@@ -34,6 +38,10 @@ foreach ( $seatlayer_options as $seatlayer_option ) {
 
 // The editor's event-list cache. Harmless, but it is ours and it should go too.
 delete_transient( 'seatlayer_events_cache' );
+
+// What the plugin noted about signed-in users. User meta is one table for a whole network.
+delete_metadata( 'user', 0, 'seatlayer_confirmed_email', '', true );
+delete_metadata( 'user', 0, 'seatlayer_last_sent', '', true );
 
 /*
  * Multisite: options are per-site, so a network with many sites needs each one

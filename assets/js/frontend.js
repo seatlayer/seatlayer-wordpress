@@ -74,6 +74,57 @@
 		node.appendChild( box );
 	}
 
+	/**
+	 * The pass of the member who is signed in to this site, or null for a guest.
+	 *
+	 * A POST, because no cache may answer it: a pass belongs to one person. When it
+	 * fails, the picker goes on as for a guest.
+	 */
+	function askForPass( url ) {
+		return fetch( url, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: { Accept: 'application/json' },
+		} ).then( function ( res ) {
+			if ( res.status === 401 ) {
+				return null;
+			}
+			if ( ! res.ok ) {
+				throw new Error( 'seatlayer_pass_' + res.status );
+			}
+			return res.json();
+		} );
+	}
+
+	/**
+	 * What tells this page's own ad tags of a sale, from SeatLayer's script; null while that is not here.
+	 *
+	 * Asked when a payment starts and when an order is paid, so the map never waits for that script.
+	 */
+	function salesOptions( event ) {
+		var events = window.SeatLayerEvents;
+		return events && typeof events.trackSales === 'function' ? events.trackSales( { event: event } ) : null;
+	}
+
+	/** A buyer back from the payment page can be told of the order before that script is here. */
+	function reportSale( event, order ) {
+		var sales = salesOptions( event );
+		if ( sales ) {
+			sales.onOrderConfirmed( order );
+		} else if ( document.readyState !== 'complete' ) {
+			window.addEventListener(
+				'load',
+				function () {
+					sales = salesOptions( event );
+					if ( sales ) {
+						sales.onOrderConfirmed( order );
+					}
+				},
+				{ once: true }
+			);
+		}
+	}
+
 	function mount( node ) {
 		if ( node.dataset[ MOUNTED ] === '1' ) {
 			return;
@@ -129,6 +180,13 @@
 			 * them.
 			 */
 			returnUrl: window.location.href,
+			adSignals: function () {
+				var sales = salesOptions( config.event );
+				return sales && sales.adSignals();
+			},
+			onOrderConfirmed: function ( order ) {
+				reportSale( config.event, order );
+			},
 		};
 
 		if ( config.locale ) {
@@ -136,6 +194,17 @@
 		}
 		if ( config.currency ) {
 			options.currency = config.currency;
+		}
+
+		if ( config.passUrl ) {
+			options.customerPass = function () {
+				return askForPass( config.passUrl );
+			};
+		}
+		if ( config.signInUrl ) {
+			options.onMemberLogin = function () {
+				window.location.assign( config.signInUrl + '&back=' + encodeURIComponent( window.location.href ) );
+			};
 		}
 
 		var picker = new sdk.SeatPicker( options );

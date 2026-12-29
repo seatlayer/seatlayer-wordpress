@@ -4,7 +4,7 @@ Tags: seating chart, ticketing, event tickets, reserved seating, seat map
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.9
+Stable tag: 0.3.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -67,13 +67,39 @@ colours come from your SeatLayer venue configuration.
 SeatLayer manages inventory, payment totals and bookings centrally, without
 duplicating ticket inventory in your WordPress database.
 
+= A Book now button, a popup, or your ticket site =
+
+Show an event card or a button on your page, one for each event if you like. It
+opens the seat map in a popup over your page, or the event on your SeatLayer
+ticket site. You choose once in the settings, and can choose differently for one
+block. The seat map can also be on the page itself, or be there just to look at,
+with live seats, prices and a Book now button.
+
+= Sell to the members of your WordPress site =
+
+Choose in the settings where people sign in on your site: the WordPress sign-in
+page, or the login page of your membership plugin. Whoever is signed in buys as
+themselves: name and email are filled in, and the order has their member ID.
+Everyone else still buys as a guest.
+
+For an event that is for members only, everyone can look at the seat map and
+choose seats. Until they are signed in, the button says Book now and asks for the
+sign-in. They come back to the same seats.
+
 = Gutenberg block and seating chart shortcode =
 
 Add the **SeatLayer seating chart** block in the WordPress editor, or use:
 
 `[seatlayer_chart event="your-event" height="720" max_selection="6"]`
 
-Set the event, height, maximum seat selection, `locale` and `currency`.
+Set the event, height, maximum seat selection, `locale` and `currency`. For a
+button, use:
+
+`[seatlayer_chart event="your-event" show="card"]`
+
+`show` is `map`, `look` (the map to look at, with a button), `card` or `button`. `open` is `popup`, or `page` for your ticket
+site; without it, the button does what the settings say. `button_text` changes
+the words on the button.
 The block supports wide/full alignment where your theme provides it. Currency
 is a display fallback; the event's configured prices remain authoritative.
 
@@ -120,7 +146,8 @@ payment gateway charges its own processing fee. See
 5. Check the seating chart and checkout flow, then publish your event page.
 
 A secret key under **Settings → SeatLayer** is optional. It enables the
-editor's event dropdown; the public chart works with the event key alone.
+editor's event dropdown and selling to your members; the public chart works with
+the event key alone.
 
 == Frequently Asked Questions ==
 
@@ -200,6 +227,21 @@ It can run on a site that also uses WooCommerce. SeatLayer ticket purchases go
 through the organizer's own payment account and do not create WooCommerce cart
 line items or orders.
 
+= Can only the members of my website buy? =
+
+Yes. Turn on **Members only** for the event in SeatLayer, and choose in the
+plugin's settings where people sign in. Everyone can look at the seat map and
+choose seats. Until they are signed in, the button says Book now and asks for the
+sign-in on your site. They come back to the same seats. It works with any plugin that signs people in as WordPress users.
+
+= Why does a member get an email to confirm their address? =
+
+Only on your ticket site, and only once. Signing in there also opens the tickets
+bought with the same email address, and some plugins, such as WooCommerce, sign
+people in before their address is checked. Setting a password by email counts. If
+your site already checks every address, say so under **More settings** and nobody
+gets that email. The seat map on your own page never asks for it.
+
 = Can two buyers purchase the same seat? =
 
 No. Only one active hold can own a seat, and an expired hold returns its seats
@@ -209,8 +251,8 @@ booked, SeatLayer refunds the buyer automatically and flags the order.
 = Where is my optional secret key stored? =
 
 In your WordPress database, used server-side and never sent to visitors.
-Database administrators can read it. Leave it blank and enter event keys
-directly if you do not want to store it.
+Database administrators can read it. You can set it in wp-config.php as
+`SEATLAYER_SECRET_KEY` instead, or leave it blank and enter event keys directly.
 
 = Can I build a custom seat booking integration? =
 
@@ -226,7 +268,7 @@ requires a SeatLayer account. These services are contacted during use:
 **SeatLayer CDN (`cdn.seatlayer.io`)**
 
 Loads the seating-chart renderer only on pages containing a chart, from
-`https://cdn.seatlayer.io/seatlayer-js@1.7.8/seatlayer.js`.
+`https://cdn.seatlayer.io/seatlayer-js@1.9.0/seatlayer.js`.
 The browser sends its normal IP address, user agent and referrer; the plugin
 adds no visitor data to that script request.
 
@@ -250,7 +292,37 @@ and the renderer version. It contains no buyer details and no seat choice.
 If an administrator saves a secret key, the WordPress server uses it to list
 events in the block editor. That key is not sent to visitors.
 
-**SeatLayer hosted buyer page (`app.seatlayer.io`)**
+If an administrator chooses where people sign in, the WordPress server also tells
+SeatLayer who is signed in: their email address, name and member ID. It does so
+when a signed-in visitor uses a seat map or opens your ticket site, and when they
+sign out. Nothing is sent for visitors who are not signed in.
+
+When a payment for a paid ticket starts, it can also carry what your ad tags stored
+in the browser: Meta's `_fbp` and `_fbc`, TikTok's `_ttp` and click ID, and the
+page's address. SeatLayer keeps them, with the buyer's IP address and browser, only
+if you set up server events for Meta or TikTok there, to tell them of the sale. Nothing is sent after a visitor's no: a
+no to marketing or statistics cookies in a consent plugin that works with the WP
+Consent API, or a browser that asks not to be tracked. If your site has no such
+plugin, SeatLayer keeps them only for visitors outside the EU, the UK and
+Switzerland.
+
+**SeatLayer event card, button and event pages (`app.seatlayer.io`)**
+
+A page with an event card, a button or a seat map loads a script from
+`https://app.seatlayer.io/sl-event-widget@0.js`. For a card or a button, the
+script reads the event's public details from the SeatLayer API, and loads the seat
+map from the SeatLayer CDN when a visitor presses the button. After a paid order,
+it tells the ad tags that are already on your page (Meta Pixel, TikTok Pixel,
+Google tag or Tag Manager) of the sale: the event, the amount, the number of
+tickets and a code that can't be turned back into the order. It adds no tag of its
+own, and tells nothing after a visitor's no. A button that opens your ticket site leads
+to the event's page at `https://app.seatlayer.io/e/EVENT`, or on your own ticket
+site address.
+
+If your buttons open your ticket site and your site has a consent plugin that works
+with the WP Consent API, the plugin keeps the visitor's cookie choice in one more
+cookie for your whole domain: `sl_consent`, with `granted` or `denied`. A ticket site
+on your own domain follows it. It is written only after the visitor has answered.
 
 If your site's address is not added in SeatLayer, a buyer who pays on a
 gateway's own checkout page returns to `https://app.seatlayer.io/e/EVENT`,
@@ -294,6 +366,15 @@ through this plugin or your WordPress database.
 9. Plugin settings page in wp-admin, with the optional server-side secret key and the step that returns card buyers to your page
 
 == Changelog ==
+
+= 0.3.0 =
+* New: show an event card or a Book now button in place of the seat map, or the seat map to look at with a Book now button. It opens the seat map in a popup, or the event on your ticket site.
+* New: people who are signed in on your site can buy as themselves, with their member ID on the order. Choose where they sign in under Settings > SeatLayer.
+* New: events for members only sell on your WordPress page. Everyone can choose seats. Visitors sign in on your site when they press Book now, and come back to the same seats.
+* New: a sale on your page reaches the ad tags your site already has: Meta Pixel, TikTok Pixel, Google tag or Tag Manager. If your own code sends the sale already, remove that code, or it counts twice.
+* New: your ticket site follows the cookie choice made on your WordPress site, with a consent plugin that works with the WP Consent API.
+* The secret key can be set in wp-config.php as SEATLAYER_SECRET_KEY.
+* Update the pinned buyer SDK CDN release from 1.7.8 to the verified 1.9.0.
 
 = 0.2.9 =
 * Update the pinned buyer SDK CDN release from 1.2.1 to the verified 1.7.8.

@@ -62,6 +62,7 @@ jobs:
           node --check assets/js/frontend.js
           node --check assets/js/block.js
           php tests/settings-logic.php
+          php tests/members-logic.php
           node tests/frontend-options.js
 
       - name: Deploy the tag to WordPress.org SVN

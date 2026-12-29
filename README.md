@@ -55,7 +55,8 @@ See [pricing](https://seatlayer.io/pricing/).
 5. Enter or select the event and publish the page.
 
 The public chart needs only the event key. A SeatLayer secret key is optional
-and is used server-side only to populate the block editor's event dropdown.
+and is used server-side only: for the block editor's event dropdown, and for
+[selling to members](#sell-to-members).
 
 ## Shortcode
 
@@ -67,6 +68,18 @@ and is used server-side only to populate the block editor's event dropdown.
 (1 to 50, default 10) are also accepted, and `locale` and `currency` are passed
 through to the seat picker. Currency is a display fallback; event prices remain
 authoritative.
+
+For an event card or a button in place of the seat map:
+
+```text
+[seatlayer_chart event="ev_123" show="card" button_text="Book now"]
+```
+
+| Attribute | Values | What it does |
+| --- | --- | --- |
+| `show` | `map` (default), `look`, `card`, `button` | The seat map on the page, the seat map to look at with a button, the event with a button, or the button alone |
+| `open` | `popup`, `page` | The button opens the seat map in a popup, or the event on your ticket site. What the settings say when left out |
+| `button_text` | Any words | The words on the button. `Book now` in the event's language when left out |
 
 See [the WordPress.org readme](readme.txt) for the complete requirements,
 external-service disclosures, and frequently asked questions.
@@ -118,6 +131,46 @@ payment on the page itself. A gateway that opens its own secure checkout
 returns the buyer to the same WordPress page once you add your site's address
 in SeatLayer; until then, the buyer finishes on SeatLayer's confirmation page.
 
+## Sell to members
+
+Under **Settings → SeatLayer**, choose where people sign in on your site: the
+WordPress sign-in page, or the login page of your membership plugin. Whoever is
+signed in buys as themselves: name and email are filled in, and the order has
+their member ID. Everyone else still buys as a guest.
+
+For an event that is for members only, everyone can look at the seat map and
+choose seats. Until they are signed in, the button says Book now and asks for the
+sign-in. They come back to the same seats.
+
+1. In SeatLayer, make a Custom key with **Read events** and **Sign customers in**,
+   and add your site under **Embed domains**.
+2. In WordPress, save the key and choose where people sign in. **More settings**
+   has the user roles that count as members.
+3. Press **Check now** on the same screen. It says in words what is missing.
+4. If you also sell on your ticket site, save the sign-in address shown there in
+   SeatLayer, under **Settings → Customer accounts → Member login**.
+
+The pages themselves stay the same for every visitor, so a page cache can keep
+them. Who is signed in is asked separately, when someone uses the seat map.
+
+On your ticket site, signing in also opens the tickets bought with the same email
+address. So a member opens one link sent to that address before they are first
+signed in there, unless your site already checks every address (**More
+settings**). The seat map on your own page never asks for it. Two filters let a
+site decide for itself:
+
+```php
+// The club's own member number, or '' for someone who is not a member.
+add_filter( 'seatlayer_member_id', function ( $id, $user ) {
+	return (string) get_user_meta( $user->ID, 'member_number', true );
+}, 10, 2 );
+
+// Whether this user's email address is known to be theirs.
+add_filter( 'seatlayer_email_confirmed', function ( $confirmed, $user ) {
+	return $confirmed || (bool) get_user_meta( $user->ID, 'email_verified', true );
+}, 10, 2 );
+```
+
 ## Frequently asked questions
 
 ### How do I sell tickets with seat selection on WordPress?
@@ -164,7 +217,8 @@ $0.50 ticket price.
 
 The plugin can run on a site that also uses WooCommerce. SeatLayer ticket
 purchases run through the organizer's own payment account and do not create
-WooCommerce cart line items or orders.
+WooCommerce cart line items or orders. Customers who are signed in to WooCommerce
+can buy as [members](#sell-to-members).
 
 ### Can two people buy the same seat?
 
@@ -225,7 +279,7 @@ Benchmarked on public 100,000-, 150,000- and 200,000-seat venue fixtures on 28 D
 
 The plugin intentionally has no runtime Composer or npm dependency. WordPress's
 HTTP layer handles the small server-side API surface, while the public seating
-experience loads the exact `seatlayer-js@1.7.8` browser SDK release only when
+experience loads the exact `seatlayer-js@1.9.0` browser SDK release only when
 required. Update `SEATLAYER_SDK_VERSION` and the documented CDN URL together
 after verifying the new release.
 
@@ -236,6 +290,7 @@ for file in seatlayer.php uninstall.php includes/*.php; do php -l "$file"; done
 node --check assets/js/frontend.js
 node --check assets/js/block.js
 php tests/settings-logic.php
+php tests/members-logic.php
 node tests/frontend-options.js
 ```
 
