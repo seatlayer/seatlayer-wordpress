@@ -1,0 +1,39 @@
+name: Update the WordPress.org listing
+
+# Text and pictures only: readme.txt and .wordpress-org. No new version, so no website is offered an update.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordpress-org-release
+  cancel-in-progress: false
+
+jobs:
+  listing:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    environment: wordpress.org
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+
+      - name: Check that the listing describes the version that is out
+        shell: bash
+        run: |
+          stable_tag="$(sed -n 's/^Stable tag:[[:space:]]*//p' readme.txt)"
+          live="$(curl -fsS 'https://api.wordpress.org/plugins/info/1.0/seatlayer-seating-charts.json' | jq -r .version)"
+          if [[ -z "$stable_tag" || "$stable_tag" != "$live" ]]; then
+            echo "readme.txt says $stable_tag, WordPress.org has $live. Release the version first." >&2
+            exit 1
+          fi
+
+      - name: Send readme.txt and the pictures
+        uses: 10up/action-wordpress-plugin-asset-update@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: seatlayer-seating-charts
+          IGNORE_OTHER_FILES: true
